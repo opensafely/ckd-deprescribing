@@ -203,7 +203,7 @@ def egfr_ckdepi2009(creatinine, age, sex):
 # TODO: decide whether should change .is_on_or_before() to .is_before()
 
 # --- checks two events >= gap_days apart, second in window ---------------
-def two_values_90d_apart(event_frame, window_start, window_end, gap_days=90):
+def two_values_n_days_apart(event_frame, window_start, window_end, gap_days=90):
     first_date = event_frame.date.minimum_for_patient()
     return event_frame.where(
         event_frame.date.is_on_or_after(maximum_of(first_date + days(gap_days), window_start))

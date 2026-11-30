@@ -17,11 +17,11 @@ from ehrql.tables.tpp import (
     patients, 
     ons_deaths,
     apcs,
-    clinical_events
 )
 
 from variable_helper_functions import (
     ever_matching_event_clinical_snomed_before,
+    last_matching_event_clinical_snomed_before,
     count_recent_meds,
     creatinine_events_before,
     egfr_ckdepi2009
@@ -194,10 +194,8 @@ def add_krt_inex_variables(
     has_primary_care_krt_code = primary_care_krt_code.exists_for_patient()
 
     # most recent primary care krt event
-    most_recent_primary_care_krt_code = (
-        primary_care_krt_code
-        .sort_by(clinical_events.date)
-        .last_for_patient()
+    most_recent_primary_care_krt_code = last_matching_event_clinical_snomed_before(
+        primary_care_krt_codes, index_date
     )
 
     # type of most recent krt code (dialysis/transplant)

@@ -12,7 +12,7 @@
 from ehrql.tables.tpp import patients
 
 from variable_helper_functions import (
-    two_values_90d_apart,
+    two_values_n_days_apart,
     creatinine_events_before,
     egfr_ckdepi2009
 )
@@ -52,8 +52,8 @@ def add_inex_second_pass_variables(
             below_upper = prior_flag & below_upper
 
         # Two_below_upper = T/F per patient
-        two_below_upper = two_values_90d_apart(
-            scr.where(below_upper), study_window_start, study_window_end
+        two_below_upper = two_values_n_days_apart(
+            scr.where(below_upper), study_window_start, study_window_end, gap_days=90
         )
 
         dataset.add_column(f"inex_ckd_bin_two_egfr_below_{upper}", two_below_upper)

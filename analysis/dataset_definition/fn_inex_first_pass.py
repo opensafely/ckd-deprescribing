@@ -17,7 +17,7 @@ from ehrql.tables.tpp import (
 )
 
 from variable_helper_functions import (
-    two_values_90d_apart,
+    two_values_n_days_apart,
     ever_matching_event_clinical_snomed_before
 )
 
@@ -129,11 +129,11 @@ def add_first_pass_ckd_variables(
     )
 
     return {
-        "inex_ckd_bin_two_scr_above_cutoff": two_values_90d_apart(
-            all_scr_above_cutoff, study_window_start, study_window_end
+        "inex_ckd_bin_two_scr_above_cutoff": two_values_n_days_apart(
+            all_scr_above_cutoff, study_window_start, study_window_end, gap_days=90
         ),
-        "inex_ckd_bin_two_uacr_raised": two_values_90d_apart(
-            all_uacr_raised, study_window_start, study_window_end
+        "inex_ckd_bin_two_uacr_raised": two_values_n_days_apart(
+            all_uacr_raised, study_window_start, study_window_end, gap_days=90
         ),
     }
 
