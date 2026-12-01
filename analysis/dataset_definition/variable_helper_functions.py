@@ -15,6 +15,7 @@ from ehrql.tables.tpp import (
     addresses,
     apcs,
     medications,
+    patients
 )
 
 from codelists import creatinine_codes
@@ -161,7 +162,8 @@ def count_recent_meds(index_date, days_before_index=90):
 # Kidney function
 ##########################################################################
 # creatinine_events_before() returns an event frame of plausible
-# (20-3000 umol/L) creatinine events on or before end_date.
+# (20-3000 umol/L) creatinine events on or before end_date and after the 
+# patient's date of birth.
 #
 # egfr_ckdepi2009() returns eGFR from creatinine, age and sex using
 # CKD-EPI 2009 without ethnicity coefficient. Works on event-level or
@@ -177,6 +179,7 @@ def creatinine_events_before(end_date):
         where=(
             (clinical_events.numeric_value >= 20)
             & (clinical_events.numeric_value <= 3000)
+            & (clinical_events.date.is_after(patients.date_of_birth))
         )
     )
 
