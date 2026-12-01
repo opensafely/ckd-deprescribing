@@ -299,7 +299,10 @@ smoking_clear = codelist_from_csv(
 #     #"codelists/user-mletts92-aki-electrolyte-disturbance-icd10.csv",
 #     column="code"
 # )
+
+#########################################################################################
 # Medication codelists ------------------------------------------------------------------
+#########################################################################################
 
 # All the paths to medications_of_interest codelists are defined
 # in analysis/config/medication_of_interest.csv (this is the central source of truth)
@@ -317,6 +320,13 @@ with open("analysis/config/medication_of_interest.csv") as f:
             row["codelist_path"],
             column="code"
         )
+
+bnf_chapter_dmd_codes = {}
+for chapter in [1, 2, 3, 4, 6, 7, 8, 9, 10]:
+    bnf_chapter_dmd_codes[chapter] = codelist_from_csv(
+        f"codelists/user-mletts92-bnf-chapter-{chapter}-dmd.csv",
+        column="code"
+    )
 
 #######################################
 # Cambridge multimorbidity score
