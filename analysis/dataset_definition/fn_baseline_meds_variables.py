@@ -1,10 +1,12 @@
 ##########################################################################
-# This script writes functions to extract medication-related variables for
-# use in dataset_definition_baseline_meds.py
+# This script writes functions to extract medication-related variables
 ##########################################################################
 
 from ehrql import days
 from ehrql.tables.tpp import medications
+from codelists import bnf_chapter_dmd_codes
+from variable_helper_functions import matching_med_dmd_between
+
 
 ####################################################################################
 # add_recent_prescriptions
@@ -80,3 +82,28 @@ def add_prescription_columns(dataset, index_date, med_slots=20, window_days=7, n
         ).items():
         dataset.add_column(name, expr)
 
+
+#############################################################################
+# add_med_count_columns
+#############################################################################
+# This function counts prescriptions for each BNF chapter in the lookback
+# windows (30, 60, 90, 180 days) prior to the index. This is a screening 
+# function to know how best to run later extraction.
+#############################################################################
+
+def add_med_count_columns(dataset, index_date):
+
+    columns = {}
+
+    for chapter, codelist in bnf_chapter_dmd_codes.items():
+        for lookback_window in [30, 60, 90, 180]:
+            med_events = matching_med_dmd_between(codelist, index_date - days(lookback_window - 1), index_date)
+            columns[f"med_num_all_{chapter}_{lookback_window}"] = med_events.count_for_patient()
+            columns[f"med_num_dist_{chapter}_{lookback_window}"] = med_events.dmd_code.count_distinct_for_patient()
+
+    columns["med_num_all_any_180"] = medications.where(
+        medications.date.is_on_or_between(index_date - days(179), index_date)
+    ).count_for_patient()
+
+    for name, expr in columns.items():
+        dataset.add_column(name, expr)
