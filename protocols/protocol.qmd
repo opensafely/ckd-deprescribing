@@ -26,25 +26,25 @@ Version date: {{< meta version-date >}}. Git version control visible on [Github]
 
 # Background
 
-Ninety-six percent of people living with chronic kidney disease (CKD) stages 3a, 3b, 4 and 5 live with multiple long-term conditions [@Hawthorne2023]. As a result, polypharmacy is highly prevalent. In particular, people with CKD stages 4 and 5 are prescribed on average 8-9 medicines per day (and >100 pills per week) [@vanOosten2021]. Polypharmacy is well linked to avoidable harms such as falls and hospitalisations [@Fried2014] so its improved management is a key aim for multiple current policy initiatives [@DHSC2021; @WHO2023]. Indeed, the World Health Organisation's active global patient safety challenge is to achieve *Medication Without Harm* [@WHO2023]. For people with CKD, the risk of medication-related harm is particularly high, as unpredictable drug handling and excretion can lead to accumulation and toxicity [@Laville2020], making people living with CKD a high priority group to study [@Mohottige2021]. Additionally, many clinical trials that have established the safety and effectiveness of common medicines have excluded people living with CKD, and often the trial populations do not reflect the comorbidity and diversity of this group. This means clinicians are commonly prescribing based on limited evidence [@Colombijn2024].
+Ninety-six percent of people living with chronic kidney disease (CKD) stages 3a, 3b, 4 and 5 live with multiple long-term conditions [@Hawthorne2023]. As a result, polypharmacy is highly prevalent. In particular, people with CKD stages 4 and 5 are prescribed on average 8-9 medicines per day (and >100 pills per week) [@vanOosten2021]. Polypharmacy is well linked to avoidable harms such as falls and hospitalisations [@Fried2014] so its improved management is a key aim within multiple current policy initiatives [@DHSC2021; @WHO2023]. Indeed, the World Health Organisation's active global patient safety challenge is to achieve *Medication Without Harm* [@WHO2023]. For people with CKD, the risk of medication-related harm is particularly high, as unpredictable drug handling and excretion can lead to accumulation and toxicity [@Laville2020]. Additionally, many clinical trials that have established the safety and effectiveness of common medicines have excluded people living with CKD, and often these trial populations do not reflect the real-life comorbidity and diversity of this group [@Colombijn2024].
 
-Deprescribing - the systematic process of stopping or reducing medicines - is a proposed way of reducing the harms associated with polypharmacy. There is good evidence that deprescribing is generally acceptable to clinicians and patients [@Reeve2022], and can reduce potentially inappropriate prescribing [@Veronese2024]. However, whether this translates to a reduction in harm is unclear [@Veronese2024], and there are currently few evidence-based guidelines that include deprescribing recommendations [@Langford2025]. Within the recent KDIGO (Kidney Disease | Improving Global Outcomes) international CKD management guideline update there is a new chapter entitled *Medication management and Drug Stewardship*, in which the authors discuss the extent of polypharmacy in people with kidney disease, whilst also acknowledging that evidence to guide its management is limited [@Stevens2024]. For people living with CKD, there is little knowledge of how much deprescribing occurs, and research into the effects of deprescribing on clinically-relevant outcomes is needed. 
+Deprescribing - the systematic process of stopping or reducing medicines - is a proposed way of reducing the harms associated with polypharmacy. There is good evidence that deprescribing is generally acceptable to clinicians and patients [@Reeve2022], and can reduce potentially inappropriate prescribing [@Veronese2024]. However, whether this translates to a reduction in harm is unclear [@Veronese2024], and there are currently few evidence-based guidelines that include deprescribing recommendations [@Langford2025]. Within the recent KDIGO (Kidney Disease | Improving Global Outcomes) international CKD management guideline update there is a new chapter entitled *Medication management and Drug Stewardship*, in which the authors discuss the extent of polypharmacy in people with kidney disease alongside acknowledging that evidence to guide its management is limited [@Stevens2024]. For people living with CKD, there is little knowledge of how much deprescribing occurs, and research into the effects of deprescribing on clinically-relevant outcomes is needed. 
 
-The importance and value of harnessing routinely collected healthcare data for research purposes is increasingly recognised [@DHSC2022]. These data, collected as individuals interact with healthcare services, provide key information about real-world practice patterns and effects of interventions at scale. In routine healthcare data, it is difficult to define true deprescribing. Medication discontinuation is therefore commonly used as a proxy, although the reasoning for discontinuation is not known.
+The importance and value of harnessing routinely collected healthcare data for research purposes is increasingly recognised [@DHSC2022]. These data, collected as individuals interact with healthcare services, provide key information about real-world practice patterns and effects of interventions at scale. In routine healthcare data, it is difficult to define true deprescribing as the circumstances and intent underlying observed patterns is unknown. Medication discontinuation is therefore commonly used as a proxy, and will be used throughout this study.
 
-In this study we will characterise the patterns of prescribing at the population-level in England for people as they develop CKD of varying stages (G3a, G3b, G4, G5). This is often a clinical trigger for medication change [@Stevens2024], so we will then describe the subsequent patterns of discontinuation of a select group of medicine classes over the following 2 years. This descriptive study will inform future planned work aiming to use routine data to estimate the causal effects of medication discontinuation in this population.
+We aim to characterise the patterns of prescribing at the population-level in England for people as they develop CKD of varying stages (G3a, G3b, G4, G5). As this is often a clinical trigger for medication change [@Stevens2024], we will then describe the subsequent patterns of discontinuation of a select group of medicine classes over the following 2 years. This descriptive study will inform future planned work aiming to use routine data to estimate the causal effects of medication discontinuation in this population.
 
 # Objectives
 
 1. To describe the numbers and types of chronic prescriptions people are in receipt of when they first reach CKD stages G3a, G3b, G4, and G5.
-2. To describe patterns of discontinuation of certain chronically prescribed medicines in the 2 years after reaching each stage of CKD.
+2. To describe patterns of discontinuation of certain chronically prescribed medicine classes in the 2 years after reaching each stage of CKD.
 3. *Exploratory:* To identify the clinical and sociodemographic factors associated with discontinuation of statins and proton pump inhibitors.
 
 # Methods
 
 ## Summary of design
 
-We will conduct a retrospective cohort study using English linked primary care records. Individuals will enter a separate cohort for each CKD stage (G3a, G3b, G4, G5) that they reach. Baseline prescribing will be analysed cross-sectionally at entry to each cohort. Then medication discontinuation over the subsequent 2 years will be studied.
+We will conduct a retrospective cohort study using English linked primary care records. Individuals will enter a separate cohort for each CKD stage (G3a, G3b, G4, G5) that they reach. Baseline prescribing will be analysed cross-sectionally at entry to each cohort, then medication discontinuation over the subsequent 2 years will be studied.
 
 ## Data sources
 
@@ -58,24 +58,26 @@ We will analyse the primary care record data of people living in England that is
 
 ### Summary
 
-Individuals will enter the study population on the date(s) that they reach CKD stages G3a, G3b, G4, or G5 (the **index date(s)**) between 1st January 2011 and 31st December 2023 (the **study window**). Each person may contribute to more than one CKD stage cohort if their CKD progresses over this time. Prescribing will be followed up for 2 years subsequent to each index date to assess for medication discontinuation. The last possible date of follow-up is therefore 31st December 2025 (the **study end date**).
+Individuals will enter the study population on the date(s) that they reach CKD stages G3a, G3b, G4, or G5 (the **index date[s]**) between 1st January 2011 and 31st December 2023 (the **study window**). Each person may contribute to more than one CKD stage cohort if their CKD progresses during this period. Prescribing will be followed up for 2 years subsequent to each index date to assess for medication discontinuation. The last possible date of follow-up is therefore 31st December 2025 (the **study end date**).
 
 ### Defining chronic kidney disease
 
 Kidney function as measured by estimated glomerular filtration rate (eGFR) will be calculated from each person's serum creatinine measurements using the 2009 CKD-EPI equation without the ethnicity coefficient (as recommended by the [UK Kidney Association](https://www.ukkidney.org/health-professionals/information-resources/uk-eckd-guide/measurement-kidney-function)). Implausible creatinine values (outside of 20-3000 µmol/L) will be ignored.
 
-CKD stages are defined by the following eGFR ranges [@Stevens2024]:
+CKD stages are defined by the following internationally recognised eGFR ranges [@Stevens2024]:
 
 * CKD stage G3a = eGFR 45-59 ml/min/1.73m^2^
 * CKD stage G3b = eGFR 30-44 ml/min/1.73m^2^
 * CKD stage G4 = eGFR 15-29 ml/min/1.73m^2^
 * CKD stage G5 = eGFR <15 ml/min/1.73m^2^
 
-SNOMED codes for CKD will not be used to define cohort entry, but will rather be explored to check the alignment between coded-CKD and eGFR-defined CKD.
+SNOMED codes for CKD will not be used to define cohort entry, but will instead be explored to check the alignment between coded-CKD and eGFR-defined CKD.
 
 ### Cohort entry (index date)
 
 Entry to each CKD stage cohort is defined by the presence of eGFR measurements below that stage's upper eGFR limit (G3a <60, G3b <45, G4 <30, G5 <15). Any eGFR measurements within a person's record will be used, so long as they are dated after the person's date of birth. Where multiple are recorded on the same day, the lowest is used. 
+
+The criteria described below that define cohort entry are identical for each CKD cohort, apart from the upper eGFR limit.
 
 The index date is the date of eGFR 2 in the first pair of measurements (eGFR 1, eGFR 2) where:
 
@@ -85,9 +87,9 @@ The index date is the date of eGFR 2 in the first pair of measurements (eGFR 1, 
 
 To ensure that any given stage is newly reached, there must also be an eGFR measurement prior to eGFR 1 which is at or above the upper limit (eGFR 0). To ensure that no intervening measurements are missed, eGFR 0, eGFR 1 and eGFR 2 must all fall within a single registration period.
 
-The index date is the first time ever that these criteria are met; if this falls outside of the study window the person is not included in that cohort. It is possible for individuals to enter more than one cohort on the same date if their kidney function is infrequently measured or decreases quickly.
+The index date for each individual is the first time **ever** that these criteria are met; if this falls outside of the study window the person is not included in that cohort. It is possible for individuals to enter more than one cohort on the same date if their kidney function is infrequently measured or decreases quickly.
 
-The criteria for entry into each cohort are identical apart from the eGFR limit. The decision process is shown in @fig-entry and worked examples are given in @fig-examples.
+The decision logic (as applied to the CKD G4 cohort) is shown in @fig-entry and a few worked examples for clarity are given in @fig-examples.
 
 ![Logic applied for entry to a CKD stage cohort, using CKD G4 as an example. K is the maximum number of restarts allowed by the code](../docs/figures/ckd-cohort-logic.drawio.svg){#fig-entry}
 
@@ -125,7 +127,7 @@ We will remove patients with missing or impossible dates of birth or death as th
 - Year of birth is missing
 - Year of birth is after year of death
 - Date of death is after today (the date the analysis is executed)
-- Year of birth is after today (the date the analysis is executed)
+- Date of birth is after today (the date the analysis is executed)
 
 
 ## Prescribing information
@@ -187,15 +189,13 @@ Chronic use on the index date and discontinuation over the subsequent 2 years wi
 | Oral iron                      | 0901011* (Oral iron) |
 | NSAIDs                         | 100101* (Non-steroidal anti-inflammatory drugs), 0407010AD (Ibuprofen + Paracetamol), 0407041AE (Naproxen + Sumatriptan), 0407041AF (Celecoxib), 0407041U0 (Tolfenamic acid) |
 
-: Medication classes that will be studied for discontinuation. An * (wildcard) is used where possible to denote the situation where a higher BNF hierarchy level only contains substances of that class {#tbl-meds}
+: Medication classes that will be studied for discontinuation. A wildcared (*) is used where possible to denote when a higher BNF hierarchy level only contains substances of that class {#tbl-meds}
 
 ### Defining discontinuation
 
-Within OpenSAFELY-TPP the duration of each prescription is unknown, and there is no standardised way of defining discontinuation within electronic healthcare record data. We will identify discontinuation events as the absence of continued prescribing (a *gap* in prescribing). Methodological work comparing definitions in electronic health data has found that short gaps (30 to 60 days) may often not reflect true discontinuation, and has suggested gaps of at least 90 days [@Dublin2025].
+Within OpenSAFELY-TPP the duration of each prescription is unknown, and there is no standardised way of defining discontinuation within electronic healthcare record data. We will identify discontinuation events as the absence of continued prescribing (a *'gap'* in prescribing). Methodological work comparing definitions in electronic health data has found that short gaps (30 to 60 days) may often not reflect true discontinuation, and has suggested gaps of at least 90 days [@Dublin2025].
 
-**Discontinuation** of a medication class will be defined as the first period of *90 days or more* without a prescription for any medicine in the class (@tbl-meds), counted from the last prescription on or before the index date, or from any subsequent prescription.
-
-The **date of discontinuation** will be defined as the last day of this gap (i.e. the date of the last prescription plus 90 days).
+**Discontinuation** of a medication class will be defined as the first period of *90 days or more* without a prescription for any medicine in the class (@tbl-meds), counted from the last prescription on or before the index date, or from any subsequent prescription. The **date of discontinuation** will be defined as the last day of this gap (i.e. the date of the last prescription plus 90 days).
 
 Dose reductions will not be captured, as dosing information is not easily analysable in OpenSAFELY-TPP.
 
@@ -224,17 +224,17 @@ We will ascertain the following covariates to describe each cohort:
 All analyses will be conducted separately within each CKD stage cohort (G3a, G3b, G4, G5). As individuals can contribute to multiple cohorts, results will not be pooled.
 
 ### Cohort characteristics
-We will produce a flowchart to show the numbers of individuals that are included / excluded at each stage of cohort development. The total number of unique individuals contributing to at least one CKD stage cohort, and the number contributing to one, two, three or all four cohorts, will also be reported. To describe agreement between SNOMED-coded CKD and eGFR-defined CKD, with respect to the index dates for each cohort, we will report:
+We will produce a flowchart to show the numbers of individuals that are included / excluded at each stage of cohort development. The total number of unique individuals contributing to at least one CKD stage cohort, and the number contributing to one, two, three or all four cohorts, will also be reported. To explore agreement between SNOMED-coded CKD and eGFR-defined CKD, we will report:
 
-* The stage of the most recent prior CKD code - 'none' if missing
-* The timing of the first code for that stage or worse (checking 1 year before and 1 year after) 
+* The stage of the most recent CKD code ('none' if missing) prior to each index date
+* The timing of the first code for any given stage or worse (checking 1 year before and 1 year after each index date) 
 
 Descriptive statistics will be used to describe baseline characteristics of each cohort at inclusion: medians and interquartile ranges for continuous variables, and frequencies and percentages for categorical variables. 
 
 ### Baseline prescribing
 For each cohort at baseline we will present:
 
-1. The total number of chronic medicines per person, and the proportions without polypharmacy (0-4 medicines), with polypharmacy (5-9 medicines) and with hyperpolypharmacy (10+ medicines). In this instance, given our restriction to chronic oral medicines only, the proportion with polypharmacy/hyperpolypharmacy will be lower than in other studies.
+1. The total number of chronic medicines per person, and the proportions without polypharmacy (0-4 medicines), with polypharmacy (5-9 medicines) and with hyperpolypharmacy (10+ medicines). In this instance, given our restriction to chronic oral medicines within BNF chapters 1-4 and 6-10 only, the proportion with polypharmacy/hyperpolypharmacy will be lower than in other studies.
 2. The proportions of individuals with chronic use of each medication class in @tbl-meds.
 
 The number of chronic medicines will be stratified by age, sex, ethnicity and deprivation. 
@@ -247,15 +247,14 @@ Cumulative incidence functions (CIFs) for discontinuation will be estimated for 
 As an exploratory analysis, factors associated with discontinuation of statins and proton-pump inhibitors will be explored using regression models including the covariates listed above.
 
 ### Software
-All analyses will be run on the OpenSAFELY Data Analytics Platform. Data extraction scripts will be written using the electronic health record query language (ehrQL), and data processing and analysis scripts will be written using R. OpenSAFELY tightly controls the version of R (4.6.1) and the  available packages that can be [used](https://github.com/opensafely-core/r-docker/blob/main/v3/packages.md) in order to maximise reproducibility of code, and to enable local testing.
+All analyses will be run on the OpenSAFELY Data Analytics Platform. Data extraction scripts will be written using the electronic health record query language (ehrQL), and data processing and analysis scripts will be written using R. OpenSAFELY tightly controls the version of R and the  available packages that can be [used](https://github.com/opensafely-core/r-docker/blob/main/v3/packages.md) in order to maximise reproducibility of code, and to enable local testing.
 
 ### Sensitivity analyses
 Sensitivity analyses will explore the effect of:
 
-- Varying the criteria for entry into the cohort - exploring the effect on cohort numbers and index dates: 
-   + Enter the first time that 1x eGFR dips below the threshold
-   + Enter the first time 2x eGFR 90+ days apart below the threshold occur, and ignore intervening higher values 
-- Varying the definition of a chronic medication use (using different numbers and timeframes of prescriptions).
+- Varying the criteria for entry into each cohort (cohort numbers and index dates) to allow entry:
+   + The first time that 1x eGFR dips below the threshold
+   + The first time 2x eGFR 90+ days apart below the threshold occur, ignoring intervening higher values 
 - Defining discontinuation in different ways:
   + Varying the fixed length gap to 120 and 180 days.
   + Using a gap length that is allowed to vary per person, per medication class - for statins and proton-pump inhibitors only. This gap will be defined as the average prescription duration (APD) + 90 days, where the APD is calculated from the gaps between consecutive prescription dates in the 180 days up to and including the index date for each substance in the class. The mean gap is rounded to the nearest 7, 14, 28, 56, or 84 days (the typical prescribing durations in English primary care [@Mackenna2025]) and the class APD is the longest of these. 
@@ -291,7 +290,7 @@ NHS England is the data controller for OpenSAFELY-TPP; TPP is the data processor
 This study is approved by NHS England as OpenSAFELY project [POS-2026-3016], and has ethical approval from the University of Bristol Research Ethics Committee (ref 29306). The current approval covers CKD stages G4–G5 from March 2022 onwards. An amendment will be requested to extend this to stages G3a–G3b and the 2011–2023 study window. Analyses outside the current approval will only be run if the amendment is approved.
 
 ## Patient and public involvement (PPI)
-This study is part of the NIHR funded project **DEPrescribing In peopLe Living with advanced Chronic Kidney Disease (DEPILL-CKD): understanding patterns and outcomes**. The wider project benefits from regular contributions from the 14-person DEPILL-CKD PPI group which consists of people from diverse communities across a spectrum of ages and genders.  
+This study is part of the NIHR funded project [DEPrescribing In peopLe Living with advanced Chronic Kidney Disease (DEPILL-CKD): understanding patterns and outcomes](https://fundingawards.nihr.ac.uk/award/NIHR306430). The wider project benefits from regular contributions from the 14-person DEPILL-CKD PPI group which consists of people from diverse communities across a spectrum of ages and genders.  
 
 PPI work is also guided by the Bristol grassroots organisation [Caafi Health](https://www.caafihealth.org.uk/) who have allocated a Health Ambassador to the project to aid recruitment to the PPI group, help facilitate PPI meetings and contribute to dissemination of findings.
 
