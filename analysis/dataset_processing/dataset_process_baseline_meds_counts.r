@@ -1,0 +1,143 @@
+##########################################################################
+# This script does the following
+# 1. Loads output/dataset_baseline_meds_counts_{ckd_stage}.arrow files
+# 2. Combines them into one dataset with a ckd_stage column
+# 3. Pivot_longers the dataset to have one row per patient x ckd stage x
+#    bnf chapter x measure x lookback window
+# 4. Generates output files A and B (the latter for release and to guide
+#    future med extraction). Both of these are summaries of the med counts
+##########################################################################
+
+# Import libraries and functions -----------------------------------------
+message("Import libraries and functions \n")
+library(fs)
+library(here)
+library(arrow)
+library(tidyverse)
+library(jsonlite)
+source(here::here(
+  "analysis",
+  "r_functions",
+  "utilities",
+  "fn_disclosure_control.r"
+))
+
+# Create output folders --------------------------------------------------
+message("Create output folders")
+dir_create(here::here(
+  "output",
+  "data_descriptions",
+  "process_baseline_meds_counts"
+))
+
+# Import config ----------------------------------------------------------
+message("Import config")
+config <- read_json(
+  here::here("output", "ckd_cohort_config.json"),
+  simplifyVector = TRUE
+)
+
+# Load and bind_rows for each CKD stage ----------------------------------
+data_counts <- data.frame()
+
+for (stage_name in config$ckd_stages_included) {
+  message(sprintf("Load medication counts: %s", stage_name))
+
+  data_input <- arrow::read_feather(
+    here::here(
+      "output",
+      paste0("dataset_baseline_meds_counts_", stage_name, ".arrow")
+    )
+  ) |>
+    mutate(ckd_stage = stage_name)
+
+  data_counts <- bind_rows(data_counts, data_input)
+}
+
+# med_num_all_other_180 is the medication table row count for all dmd codes
+# that are not for medicines within BNF chapters 1-4 and 6-10
+data_counts <- data_counts |>
+  mutate(
+    med_num_all_other_180 = med_num_all_any_180 -
+      rowSums(across(matches("^med_num_all_\\d+_180$")))
+  )
+
+# Reshape to long: one row per patient x chapter x lookback x measure ----
+data_counts_long <- data_counts |>
+  pivot_longer(
+    cols = starts_with("med_num_"),
+    names_to = c("measure", "bnf_chapter", "lookback"),
+    names_pattern = "med_num_(all|dist)_(.+)_(\\d+)",
+    names_transform = list(lookback = as.integer), # otherwise lookback = str
+    values_to = "n_meds"
+  )
+
+### OUTPUT A - full distribution of med counts for viewing on server
+# Percentiles among users (>= 1 prescription in chapter and window) -----
+counts_all <- data_counts_long |>
+  filter(n_meds > 0) |>
+  group_by(ckd_stage, bnf_chapter, lookback, measure) |>
+  summarise(
+    n_users = n(),
+    p50 = quantile(n_meds, 0.50, type = 1, names = FALSE),
+    p90 = quantile(n_meds, 0.90, type = 1, names = FALSE),
+    p95 = quantile(n_meds, 0.95, type = 1, names = FALSE),
+    p99 = quantile(n_meds, 0.99, type = 1, names = FALSE),
+    p100 = max(n_meds),
+    .groups = "drop"
+  ) |>
+  arrange(ckd_stage, bnf_chapter, lookback, measure)
+
+# Save server-only table (not for release) -------------------------------
+message("Save counts_all.csv (server only - not for release)")
+write_csv(
+  counts_all,
+  here::here(
+    "output",
+    "data_descriptions",
+    "process_baseline_meds_counts",
+    "counts_all.csv"
+  )
+)
+
+### OUTPUT B - releasable output to guide future medication extraction
+counts_p99 <- data_counts_long |>
+  filter(
+    # all rows, 180 day lookback, bnf chapters 1-4, 6-10
+    measure == "all",
+    lookback == 180,
+    !bnf_chapter %in% c("any", "other"),
+    n_meds > 0
+  ) |>
+  group_by(ckd_stage, bnf_chapter) |>
+  summarise(
+    n_users = n(),
+    p99 = quantile(n_meds, 0.99, type = 1, names = FALSE),
+    n_users_on_or_over_p99 = sum(n_meds >= p99),
+    p95 = quantile(n_meds, 0.95, type = 1, names = FALSE),
+    n_users_on_or_over_p95 = sum(n_meds >= p95),
+    .groups = "drop"
+  ) |>
+  mutate(
+    bnf_chapter = as.integer(bnf_chapter),
+    across(starts_with("n_users"), fn_apply_sdc),
+    # if n_users_on_or_over_p99 was suppressed, suppress p99
+    p99 = replace(p99, is.na(n_users_on_or_over_p99), NA),
+    # keep p95 only when p99 is suppressed AND n_users_on_or_over_p95 isn't
+    p95 = replace(p95, !is.na(p99) | is.na(n_users_on_or_over_p95), NA),
+    # n_users_on_or_over_p95 only shown alongside p95 (i.e. when p99 suppressed)
+    n_users_on_or_over_p95 = replace(n_users_on_or_over_p95, !is.na(p99), NA)
+  ) |>
+  arrange(ckd_stage, bnf_chapter)
+
+# Save release table ------------------------------------------------------
+message("Save counts_p99.csv (for release)")
+write_csv(
+  counts_p99,
+  here::here(
+    "output",
+    "data_descriptions",
+    "process_baseline_meds_counts",
+    "counts_p99.csv"
+  )
+)
