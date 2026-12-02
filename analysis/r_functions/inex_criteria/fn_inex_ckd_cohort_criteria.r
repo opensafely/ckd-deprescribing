@@ -12,6 +12,7 @@
 # - index date outside the study window
 # - not registered on index date
 # - not registered 12+ months by index date
+# - not registered at a single practice from eGFR 0 to eGFR 2
 # - not alive on index date
 # - not aged 18-110 on index date
 # - most recent primary care KRT code before index is dialysis
@@ -81,6 +82,12 @@ fn_inex_ckd_cohort_criteria <- function(
     interim_list$flow,
     "inex_dem_bin_12m_registered",
     "CKD cohort: Registered for 12+ months on index date"
+  )
+  interim_list <- fn_apply_flow_filter(
+    interim_list$data,
+    interim_list$flow,
+    "inex_ckd_bin_same_registration",
+    "CKD cohort: Single registration spans all qualifying eGFR measurements"
   )
   interim_list <- fn_apply_flow_filter(
     interim_list$data,
