@@ -102,38 +102,37 @@ actions:
 
   generate_dataset_baseline_meds_counts_g4:
     run: >
-        ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_meds_counts.py
-        --dummy-tables dummy_tables/
-        --output output/dataset_baseline_meds_counts_g4.arrow
-        --
-        --ckd_stage g4
-      #  --test-data-file analysis/dataset_definition/test_dataset_definition_baseline_meds_counts.py
+      ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_meds_counts.py
+      --dummy-tables dummy_tables/
+      --output output/dataset_baseline_meds_counts_g4.arrow
+      --
+      --ckd_stage g4
     needs: [dataset_process_inex_ckd_cohort]
     outputs:
       highly_sensitive:
-        dataset_baseline_meds_counts: output/dataset_baseline_meds_counts_g4.arrow
+        dataset_baseline_meds_counts_g4: output/dataset_baseline_meds_counts_g4.arrow
 
 
   generate_dataset_baseline_meds_counts_g5:
     run: >
-        ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_meds_counts.py
-        --dummy-tables dummy_tables/
-        --output output/dataset_baseline_meds_counts_g5.arrow
-        --
-        --ckd_stage g5
-      #  --test-data-file analysis/dataset_definition/test_dataset_definition_baseline_meds_counts.py
+      ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_meds_counts.py
+      --dummy-tables dummy_tables/
+      --output output/dataset_baseline_meds_counts_g5.arrow
+      --
+      --ckd_stage g5
     needs: [dataset_process_inex_ckd_cohort]
     outputs:
       highly_sensitive:
-        dataset_baseline_meds_counts: output/dataset_baseline_meds_counts_g5.arrow
+        dataset_baseline_meds_counts_g5: output/dataset_baseline_meds_counts_g5.arrow
 
 
   dataset_process_baseline_meds_counts:
     run: r:v3 analysis/dataset_processing/dataset_process_baseline_meds_counts.r
     needs: [study_config, generate_dataset_baseline_meds_counts_g4, generate_dataset_baseline_meds_counts_g5]
     outputs:
-      highly_sensitive:
-        baseline_meds_counts_processed: output/data/dataset_baseline_meds_processed_*.arrow
+      moderately_sensitive:
+        baseline_meds_counts_p99: output/data_descriptions/process_baseline_meds_counts/counts_p99.csv
+        baseline_meds_counts_all: output/data_descriptions/process_baseline_meds_counts/counts_all.csv
 
 
   generate_dataset_inex:
