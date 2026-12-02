@@ -87,7 +87,7 @@ def add_prescription_columns(dataset, index_date, med_slots=20, window_days=7, n
 # add_med_count_columns
 #############################################################################
 # This function counts prescriptions for each BNF chapter in the lookback
-# windows (30, 60, 90, 180 days) prior to the index. This is a screening 
+# windows (7, 14, 30, 60, 90, 180 days) prior to the index. This is a screening 
 # function to know how best to run later extraction.
 #############################################################################
 
@@ -96,7 +96,7 @@ def add_med_count_columns(dataset, index_date):
     columns = {}
 
     for chapter, codelist in bnf_chapter_dmd_codes.items():
-        for lookback_window in [30, 60, 90, 180]:
+        for lookback_window in [7, 14, 30, 60, 90, 180]:
             med_events = matching_med_dmd_between(codelist, index_date - days(lookback_window - 1), index_date)
             columns[f"med_num_all_{chapter}_{lookback_window}"] = med_events.count_for_patient()
             columns[f"med_num_dist_{chapter}_{lookback_window}"] = med_events.dmd_code.count_distinct_for_patient()

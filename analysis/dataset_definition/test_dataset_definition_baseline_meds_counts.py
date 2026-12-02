@@ -8,7 +8,7 @@
 # dataset_inex_ckd_cohort_processed_g4.arrow, patient IDs here must also
 # appear in that dataset, and the index dates below are taken from it.
 # If the dummy cohort is regenerated, check these still match. This test
-# can only be performed locally, as will not know patient IDs in real data.
+# can only be performed locally, as will not know patient IDs/dates in real data.
 #
 # opensafely exec ehrql:v1 assure analysis/dataset_definition/test_dataset_definition_baseline_meds_counts.py -- --ckd_stage g4
 ###########################################################################
@@ -170,6 +170,47 @@ test_data = {
             "med_num_all_2_180": 0,
             "med_num_dist_2_180": 0,
             "med_num_all_any_180": 0,
+        },
+    },
+
+
+    30: {   # index date 2023-04-24. One prescription either side of the 7 and 14 day window edges
+
+        "medications": [ # many rows per patient
+            {
+                "date": date(2023, 4, 25), # day after index date - should not be counted
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2)
+            },
+            {
+                "date": date(2023, 4, 24), # index date - counted in all windows
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2)
+            },
+            {
+                "date": date(2023, 4, 18), # 6 days before index - last day of 7 day window
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2)
+            },
+            {
+                "date": date(2023, 4, 17), # 7 days before index - outside 7, inside 14
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2)
+            },
+            {
+                "date": date(2023, 4, 11), # 13 days before index - last day of 14 day window
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2)
+            },
+            {
+                "date": date(2023, 4, 10), # 14 days before index - outside 14, inside 30
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2)
+            },
+        ],
+
+        "expected_in_population": True,
+        "expected_columns": {
+            "med_num_all_2_7": 2,
+            "med_num_all_2_14": 4,
+            "med_num_all_2_30": 5,
+            "med_num_dist_2_7": 1,
+            "med_num_dist_2_14": 1,
+            "med_num_all_any_180": 5,
         },
     },
 
