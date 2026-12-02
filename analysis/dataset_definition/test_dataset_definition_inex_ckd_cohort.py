@@ -516,6 +516,29 @@ test_data = {
     },
 
     # ---------------------------------------------------------------------------------------
+    # DATA QUALITY
+    # ---------------------------------------------------------------------------------------
+
+    88: {   # creatinine dated 1900-01-01 (before birth) is dropped -> no eGFR0, not incident
+
+        "patients": female_1952(),
+        "practice_registrations": registered_2010(),
+        "clinical_events": [
+            scr(date(1900, 1, 1), HIGH),
+            scr(date(2022, 4, 1), LOW),
+            scr(date(2022, 8, 1), LOW),
+        ],
+
+        "expected_in_population": True,
+        "expected_columns": {
+            "inex_ckd_date_egfr0": None,
+            "inex_ckd_date_egfr1": date(2022, 4, 1),
+            "inex_ckd_date_index_date": date(2022, 8, 1),
+            "inex_ckd_bin_has_egfr0": False,
+        },
+    },
+
+    # ---------------------------------------------------------------------------------------
     # POPULATION
     # ---------------------------------------------------------------------------------------
 
