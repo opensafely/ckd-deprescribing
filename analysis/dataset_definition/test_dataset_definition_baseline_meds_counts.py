@@ -69,10 +69,12 @@ test_data = {
             "med_num_all_2_60": 4,
             "med_num_all_2_90": 6,
             "med_num_all_2_180": 8,
-            "med_num_dist_2_30": 1,
-            "med_num_dist_2_60": 1,
-            "med_num_dist_2_90": 1,
-            "med_num_dist_2_180": 1,
+            "med_num_distdmd_2_30": 1,
+            "med_num_distdmd_2_60": 1,
+            "med_num_distdmd_2_90": 1,
+            "med_num_distdmd_2_180": 1,
+            "med_num_distbnf_2_90": 1,
+            "med_num_distbnf_2_180": 1,
             "med_num_all_any_180": 8,
         },
     },
@@ -98,7 +100,9 @@ test_data = {
         "expected_in_population": True,
         "expected_columns": {
             "med_num_all_2_30": 3,
-            "med_num_dist_2_30": 2,
+            "med_num_distdmd_2_30": 2,
+            "med_num_distbnf_2_90": 2,
+            "med_num_distbnf_2_180": 2,
             "med_num_all_any_180": 3,
         },
     },
@@ -168,7 +172,8 @@ test_data = {
         "expected_in_population": True,
         "expected_columns": {
             "med_num_all_2_180": 0,
-            "med_num_dist_2_180": 0,
+            "med_num_distdmd_2_180": 0,
+            "med_num_distbnf_2_180": 0,
             "med_num_all_any_180": 0,
         },
     },
@@ -208,9 +213,39 @@ test_data = {
             "med_num_all_2_7": 2,
             "med_num_all_2_14": 4,
             "med_num_all_2_30": 5,
-            "med_num_dist_2_7": 1,
-            "med_num_dist_2_14": 1,
+            "med_num_distdmd_2_7": 1,
+            "med_num_distdmd_2_14": 1,
             "med_num_all_any_180": 5,
+        },
+    },
+
+
+    38: {   # index date 2024-11-27. Two dm+d codes for the same substance in 90 days, plus a different substance in days 91-180
+
+        "medications": [ # many rows per patient
+            {
+                "date": date(2024, 11, 20), # 7 days before index - inside 90 day window
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2, substance 0201010F0)
+            },
+            {
+                "date": date(2024, 10, 1), # 57 days before index - inside 90 day window
+                "dmd_code": "42208511000001101", # Digoxin 125microgram tablets (chapter 2, substance 0201010F0)
+            },
+            {
+                "date": date(2024, 7, 1), # 149 days before index - outside 90, inside 180
+                "dmd_code": "42208411000001100", # Digitoxin 100microgram tablets (chapter 2, substance 0201010D0)
+            },
+        ],
+
+        "expected_in_population": True,
+        "expected_columns": {
+            "med_num_all_2_90": 2,
+            "med_num_distdmd_2_90": 2,
+            "med_num_distbnf_2_90": 1,
+            "med_num_all_2_180": 3,
+            "med_num_distdmd_2_180": 3,
+            "med_num_distbnf_2_180": 2,
+            "med_num_all_any_180": 3,
         },
     },
 
