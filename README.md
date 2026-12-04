@@ -12,9 +12,9 @@ This study analyses prescribing and medication discontinuation patterns in peopl
 
 Additionally, research into the effects of medicines often excludes people with low kidney function. So less is known about the risks and benefits of medicines in this group. 
 
-The aims of this study are:
-- To briefly describe prescribing in this population
-- To find out which medicines are being discontinued and for which people, and see what predicts discontinuation, and if discontinuation occurs equally across groups. 
+The aims of this project are:
+- To describe prescribing in this population
+- To describe patterns of discontinuation across a number of important medication classes, see what predicts discontinuation, and if discontinuation occurs equally across groups. 
 - To estimate the effects of discontinuing certain types of medications and see if it is safe or effective to do so.
 
 This will lead to the development of guidance about medication discontinuation in people with CKD stage 4 and 5, and help patients and their clinicians to feel more comfortable about discontinuation decisions. We are also testing new methods that will hopefully be reusable for other medicines and other patient groups in the future.
@@ -23,7 +23,13 @@ This will lead to the development of guidance about medication discontinuation i
 # Pipeline overview
 
 The analytical pipeline is defined in `project.yaml` and runs as a series of dependent actions:
-See [project_pipeline.md](./project_pipeline.md) for a diagram of the analysis flow.
+
+1. `study_config` - writes study-wide parameters to `output/ckd_cohort_config.json`
+2. `generate_dataset_inex_first_pass` / `dataset_process_inex_first_pass` - broad extraction of registered patients, then quality assurance and first-pass screening
+3. `generate_dataset_inex_second_pass` / `dataset_process_inex_second_pass` - narrows to people with eGFR results that could qualify for a CKD stage
+4. `generate_dataset_inex_ckd_cohort_{stage}` / `dataset_process_inex_ckd_cohort` - builds a rolling cohort for each CKD stage, where each person's index date is the date they first meet that stage
+
+See [project_pipeline.md](./project_pipeline.md) for a diagram of the analysis flow (need to update).
 
 # Repository structure
 
@@ -36,7 +42,7 @@ analysis/
   discontinuation/          # Subfolder for discontinuation analyses
   r_functions/              # R functions sourced by other scripts
 codelists/                  # Codelists sourced from https://www.opencodelists.org/
-docs/                       # Reference files and pipeline diagram
+docs/                       # Reference files, figures and pipeline diagram
 dummy_tables/               # Tables used for local testing only
 local_processing/ 
   generate_dummy_tables/    # Functions to create dummy tables - local testing only
