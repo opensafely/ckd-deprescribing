@@ -4,7 +4,7 @@
 
 from ehrql import days
 from ehrql.tables.tpp import medications
-from codelists import bnf_chapter_dmd_codes, bnf_chapter_dmd_to_bnf
+from codelists import bnf_chapter_dmd_codes
 from variable_helper_functions import matching_med_dmd_between
 
 
@@ -89,10 +89,9 @@ def add_prescription_columns(dataset, index_date, med_slots=20, window_days=7, n
 # This function counts prescriptions for each BNF chapter in the lookback
 # windows (7, 14, 30, 60, 90, 180 days) prior to the index. This is a screening 
 # function to know how best to run later extraction.
-# It outputs three types of counts:
+# It outputs two types of counts:
 # - _all_ = count of rows of the medication table
 # - _distdmd_ = count of distinct dmd codes in medication table
-# - _distbnf_ = count of distinct bnf_substances (mapped from dmd_codes) with to_category
 #############################################################################
 
 def add_med_count_columns(dataset, index_date):
@@ -104,9 +103,11 @@ def add_med_count_columns(dataset, index_date):
             med_events = matching_med_dmd_between(codelist, index_date - days(lookback_window - 1), index_date)
             columns[f"med_num_all_{chapter}_{lookback_window}"] = med_events.count_for_patient()
             columns[f"med_num_distdmd_{chapter}_{lookback_window}"] = med_events.dmd_code.count_distinct_for_patient()
-            if lookback_window in [90, 180]:
-                med_substances = med_events.dmd_code.to_category(bnf_chapter_dmd_to_bnf[chapter])
-                columns[f"med_num_distbnf_{chapter}_{lookback_window}"] = med_substances.count_distinct_for_patient()
+            # distbnf_ = count of distinct bnf_substances (mapped from dmd_codes) with to_category. This was memory 
+            # intensive so dropping for now.
+            # if lookback_window in [90, 180]:
+            #     med_substances = med_events.dmd_code.to_category(bnf_chapter_dmd_to_bnf[chapter])
+            #     columns[f"med_num_distbnf_{chapter}_{lookback_window}"] = med_substances.count_distinct_for_patient()
 
     columns["med_num_all_any_180"] = medications.where(
         medications.date.is_on_or_between(index_date - days(179), index_date)

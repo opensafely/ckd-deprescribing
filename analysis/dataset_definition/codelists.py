@@ -341,13 +341,13 @@ for chapter in [1, 2, 3, 4, 6, 7, 8, 9, 10]:
         column="code"
     )
 
-    # create an empty dict for each bnfchapter
-    bnf_chapter_dmd_to_bnf[chapter] = {}
-    with open(f"codelists/user-mletts92-bnf-chapter-{chapter}-dmd.csv") as f:
-        for row in csv.DictReader(f):
-            dmd_code = row["code"]
-            substance = row["bnf_code"][:9] # first 9 digits = substance
-            bnf_chapter_dmd_to_bnf[chapter][dmd_code] = substance
+    # # create an empty dict for each bnfchapter
+    # bnf_chapter_dmd_to_bnf[chapter] = {}
+    # with open(f"codelists/user-mletts92-bnf-chapter-{chapter}-dmd.csv") as f:
+    #     for row in csv.DictReader(f):
+    #         dmd_code = row["code"]
+    #         substance = row["bnf_code"][:9] # first 9 digits = substance
+    #         bnf_chapter_dmd_to_bnf[chapter][dmd_code] = substance
 
 
 #######################################

@@ -5,7 +5,7 @@
 # 3. Pivot_longers the dataset to have one row per patient x ckd stage x
 #    bnf chapter x measure x lookback window
 # 4. Generates output A (server only, full distribution of med counts) and
-#    output B (three p99 files, one per extraction design, for release)
+#    output B (two p99 files, one per extraction design, for release)
 ##########################################################################
 
 # Import libraries and functions -----------------------------------------
@@ -64,12 +64,14 @@ data_counts <- data_counts |>
 
 # Reshape to long: one row per patient x chapter x lookback x measure ----
 data_counts_long <- data_counts |>
+  mutate(across(starts_with("med_num_"), ~ na_if(.x, 0))) |>
   pivot_longer(
     cols = starts_with("med_num_"),
     names_to = c("measure", "bnf_chapter", "lookback"),
-    names_pattern = "med_num_(all|distdmd|distbnf)_(.+)_(\\d+)",
+    names_pattern = "med_num_(all|distdmd)_(.+)_(\\d+)",
     names_transform = list(lookback = as.integer), # otherwise lookback = str
-    values_to = "n_meds"
+    values_to = "n_meds",
+    values_drop_na = TRUE
   )
 
 ### OUTPUT A - full distribution of med counts for viewing on server
@@ -189,46 +191,46 @@ write_csv(
   )
 )
 
-# B.3
-# p99 of distinct bnf substance (distbnf) counts over 90 days for each bnf chapter.
-# This is to guide extraction of each unique bnf substance then bool for chronicity
-counts_p99_distbnf_90 <- data_counts_long |>
-  filter(
-    # distinct bnf substances, 90 day lookback, bnf chapters 1-4, 6-10
-    measure == "distbnf",
-    lookback == 90,
-    !bnf_chapter %in% c("any", "other"),
-    n_meds > 0
-  ) |>
-  group_by(ckd_stage, bnf_chapter) |>
-  summarise(
-    n_users = n(),
-    p99 = quantile(n_meds, 0.99, type = 1, names = FALSE),
-    n_users_on_or_over_p99 = sum(n_meds >= p99),
-    p95 = quantile(n_meds, 0.95, type = 1, names = FALSE),
-    n_users_on_or_over_p95 = sum(n_meds >= p95),
-    .groups = "drop"
-  ) |>
-  mutate(
-    bnf_chapter = as.integer(bnf_chapter),
-    across(starts_with("n_users"), fn_apply_sdc),
-    # if n_users_on_or_over_p99 was suppressed, suppress p99
-    p99 = replace(p99, is.na(n_users_on_or_over_p99), NA),
-    # keep p95 only when p99 is suppressed AND n_users_on_or_over_p95 isn't
-    p95 = replace(p95, !is.na(p99) | is.na(n_users_on_or_over_p95), NA),
-    # n_users_on_or_over_p95 only shown alongside p95 (i.e. when p99 suppressed)
-    n_users_on_or_over_p95 = replace(n_users_on_or_over_p95, !is.na(p99), NA)
-  ) |>
-  arrange(ckd_stage, bnf_chapter)
+# # B.3
+# # p99 of distinct bnf substance (distbnf) counts over 90 days for each bnf chapter.
+# # This is to guide extraction of each unique bnf substance then bool for chronicity
+# counts_p99_distbnf_90 <- data_counts_long |>
+#   filter(
+#     # distinct bnf substances, 90 day lookback, bnf chapters 1-4, 6-10
+#     measure == "distbnf",
+#     lookback == 90,
+#     !bnf_chapter %in% c("any", "other"),
+#     n_meds > 0
+#   ) |>
+#   group_by(ckd_stage, bnf_chapter) |>
+#   summarise(
+#     n_users = n(),
+#     p99 = quantile(n_meds, 0.99, type = 1, names = FALSE),
+#     n_users_on_or_over_p99 = sum(n_meds >= p99),
+#     p95 = quantile(n_meds, 0.95, type = 1, names = FALSE),
+#     n_users_on_or_over_p95 = sum(n_meds >= p95),
+#     .groups = "drop"
+#   ) |>
+#   mutate(
+#     bnf_chapter = as.integer(bnf_chapter),
+#     across(starts_with("n_users"), fn_apply_sdc),
+#     # if n_users_on_or_over_p99 was suppressed, suppress p99
+#     p99 = replace(p99, is.na(n_users_on_or_over_p99), NA),
+#     # keep p95 only when p99 is suppressed AND n_users_on_or_over_p95 isn't
+#     p95 = replace(p95, !is.na(p99) | is.na(n_users_on_or_over_p95), NA),
+#     # n_users_on_or_over_p95 only shown alongside p95 (i.e. when p99 suppressed)
+#     n_users_on_or_over_p95 = replace(n_users_on_or_over_p95, !is.na(p99), NA)
+#   ) |>
+#   arrange(ckd_stage, bnf_chapter)
 
-# Save release table ------------------------------------------------------
-message("Save counts_p99_distbnf_90.csv (for release)")
-write_csv(
-  counts_p99_distbnf_90,
-  here::here(
-    "output",
-    "data_descriptions",
-    "process_baseline_meds_counts",
-    "counts_p99_distbnf_90.csv"
-  )
-)
+# # Save release table ------------------------------------------------------
+# message("Save counts_p99_distbnf_90.csv (for release)")
+# write_csv(
+#   counts_p99_distbnf_90,
+#   here::here(
+#     "output",
+#     "data_descriptions",
+#     "process_baseline_meds_counts",
+#     "counts_p99_distbnf_90.csv"
+#   )
+# )

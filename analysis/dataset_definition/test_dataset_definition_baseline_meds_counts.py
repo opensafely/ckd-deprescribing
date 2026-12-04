@@ -73,8 +73,6 @@ test_data = {
             "med_num_distdmd_2_60": 1,
             "med_num_distdmd_2_90": 1,
             "med_num_distdmd_2_180": 1,
-            "med_num_distbnf_2_90": 1,
-            "med_num_distbnf_2_180": 1,
             "med_num_all_any_180": 8,
         },
     },
@@ -101,8 +99,6 @@ test_data = {
         "expected_columns": {
             "med_num_all_2_30": 3,
             "med_num_distdmd_2_30": 2,
-            "med_num_distbnf_2_90": 2,
-            "med_num_distbnf_2_180": 2,
             "med_num_all_any_180": 3,
         },
     },
@@ -173,7 +169,6 @@ test_data = {
         "expected_columns": {
             "med_num_all_2_180": 0,
             "med_num_distdmd_2_180": 0,
-            "med_num_distbnf_2_180": 0,
             "med_num_all_any_180": 0,
         },
     },
@@ -241,10 +236,8 @@ test_data = {
         "expected_columns": {
             "med_num_all_2_90": 2,
             "med_num_distdmd_2_90": 2,
-            "med_num_distbnf_2_90": 1,
             "med_num_all_2_180": 3,
             "med_num_distdmd_2_180": 3,
-            "med_num_distbnf_2_180": 2,
             "med_num_all_any_180": 3,
         },
     },
