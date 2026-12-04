@@ -299,7 +299,10 @@ smoking_clear = codelist_from_csv(
 #     #"codelists/user-mletts92-aki-electrolyte-disturbance-icd10.csv",
 #     column="code"
 # )
+
+#########################################################################################
 # Medication codelists ------------------------------------------------------------------
+#########################################################################################
 
 # All the paths to medications_of_interest codelists are defined
 # in analysis/config/medication_of_interest.csv (this is the central source of truth)
@@ -317,6 +320,35 @@ with open("analysis/config/medication_of_interest.csv") as f:
             row["codelist_path"],
             column="code"
         )
+
+# Make two dicts to cover the BNF chapter dmd codelists 
+# bnf_chapter_dmd_codes looks like 
+# {
+#        1: ["dmdcode", "dmdcode", "dmdcode", ...]
+#        2: [...]
+# }
+# and bnf_chapter_dmd_to_bnf is a dict of dicts one per BNF chapter:
+# {
+#        1: {"dmdcode": "bnfsubstancecode", "dmdcode": "bnfsubstancecode", ...},
+#        2: {"...": "...", "...":"..."}
+# }
+
+bnf_chapter_dmd_codes = {}
+bnf_chapter_dmd_to_bnf = {}
+for chapter in [1, 2, 3, 4, 6, 7, 8, 9, 10]:
+    bnf_chapter_dmd_codes[chapter] = codelist_from_csv(
+        f"codelists/user-mletts92-bnf-chapter-{chapter}-dmd.csv",
+        column="code"
+    )
+
+    # # create an empty dict for each bnfchapter
+    # bnf_chapter_dmd_to_bnf[chapter] = {}
+    # with open(f"codelists/user-mletts92-bnf-chapter-{chapter}-dmd.csv") as f:
+    #     for row in csv.DictReader(f):
+    #         dmd_code = row["code"]
+    #         substance = row["bnf_code"][:9] # first 9 digits = substance
+    #         bnf_chapter_dmd_to_bnf[chapter][dmd_code] = substance
+
 
 #######################################
 # Cambridge multimorbidity score
