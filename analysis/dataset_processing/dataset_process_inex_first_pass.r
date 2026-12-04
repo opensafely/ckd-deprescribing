@@ -2,10 +2,9 @@
 # This script does the following:
 # 1. Loads output/dataset_inex_first_pass.arrow created by yaml action
 #    generate_dataset_inex_first_pass
-# 2. Modifies the dummy data if being run locally
-# 3. Type formats the variables
-# 4. Applies QA criteria and first pass screening criteria
-# 5. Saves patient ids and flow table
+# 2. Type formats the variables
+# 3. Applies QA criteria and first pass screening criteria
+# 4. Saves patient ids and flow table
 ##########################################################################
 
 # Import libraries and functions -----------------------------------------
@@ -16,12 +15,6 @@ library(arrow)
 library(tidyverse)
 library(jsonlite)
 source(here::here("analysis", "r_functions", "utilities", "fn_preprocess.r"))
-source(here::here(
-  "analysis",
-  "r_functions",
-  "utilities",
-  "fn_modify_dummy_data.r"
-))
 source(here::here(
   "analysis",
   "r_functions",

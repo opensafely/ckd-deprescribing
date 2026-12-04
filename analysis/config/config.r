@@ -6,20 +6,7 @@ library(jsonlite)
 library(here)
 library(fs)
 
-# Study dates ------------------------------------------------------------
 fs::dir_create(here::here("output"))
-
-study_dates <- list(
-  index_date = "2022-03-01",
-  end_date = "2026-02-28"
-)
-
-write_json(
-  study_dates,
-  path = here::here("output", "study_dates.json"),
-  auto_unbox = TRUE,
-  pretty = TRUE
-)
 
 # CKD cohort config ------------------------------------------------------
 # This sets the study wide parameters, the study window start/end, how long

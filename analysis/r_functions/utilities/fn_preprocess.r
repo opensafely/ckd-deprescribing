@@ -1,36 +1,20 @@
 #############################################################################
 # fn_preprocess():
-# 1. Optionally modifies dummy data if running locally
-# 2. Checks for duplicate patient_ids if one-row-per-patient data
-# 3. Applies type casting based on variable naming conventions
-# 4. Filters out rows with missing patient_id
+# 1. Checks for duplicate patient_ids if one-row-per-patient data
+# 2. Applies type casting based on variable naming conventions
+# 3. Filters out rows with missing patient_id
 #
 # Arguments:
 #   arrow_data          : arrow dataset object
-#   project_stage       : string label passed to fn_modify_dummy_data()
-#   index_date          : study index date
 #   one_row_per_patient : if TRUE (default), warn if duplicate patient_ids
 #############################################################################
 
 fn_preprocess <- function(
   arrow_data,
-  project_stage = NULL,
-  index_date = NULL,
   one_row_per_patient = TRUE
 ) {
   require(arrow)
   require(dplyr)
-
-  if (
-    !is.null(project_stage) &&
-      Sys.getenv("OPENSAFELY_BACKEND") %in% c("", "expectations")
-  ) {
-    arrow_data <- fn_modify_dummy_data(
-      arrow_data,
-      project_stage = project_stage,
-      index_date = index_date
-    )
-  }
 
   # Check for duplicate patient IDs if expected to be one row per patient
   if (one_row_per_patient) {
