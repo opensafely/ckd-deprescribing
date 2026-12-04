@@ -131,8 +131,7 @@ actions:
     needs: [study_config, generate_dataset_baseline_meds_counts_g4, generate_dataset_baseline_meds_counts_g5]
     outputs:
       moderately_sensitive:
-        baseline_meds_counts_p99: output/data_descriptions/process_baseline_meds_counts/counts_p99.csv
-        baseline_meds_counts_all: output/data_descriptions/process_baseline_meds_counts/counts_all.csv
+        baseline_meds_counts: output/data_descriptions/process_baseline_meds_counts/counts_*.csv
 
 
   generate_dataset_inex:
