@@ -4,6 +4,7 @@
 # 2. Keeps one copy of the rows shared before the second pass
 # 3. Builds a flow chart that starts as one column and splits by stage
 # 4. Saves the figure to release/processed/
+# 5. Also compiles a full table to go in supplement alongside flow
 ##########################################################################
 
 ###########################################################################
