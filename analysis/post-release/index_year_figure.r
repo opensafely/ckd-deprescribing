@@ -3,7 +3,7 @@
 # 1. Loads the released index year summary from release/
 # 2. Works out how many months of each calendar year are in the study window
 # 3. Divides each count by those months to give cohort entries per month
-# 4. Saves a bar chart with one panel per CKD stage to release/processed/
+# 4. Saves a bar chart to release/processed/
 ##########################################################################
 
 ###########################################################################
@@ -38,7 +38,6 @@ study_window_end <- config$study_window_end
 ###########################################################################
 # Load data
 ##########################################################################
-
 index_years <- read_csv(
   # here::here(input_test, "index_year_summary.csv"), # for testing
   here::here(input_directory, "index_year_summary.csv"), # for real data
@@ -49,22 +48,21 @@ index_years <- read_csv(
   )
 )
 
-###########################################################################
-# Entries per month
-##########################################################################
 # Months of each calendar year that fall inside the study window ----------
 # e.g. a window of 01/03/2022 to 28/02/2026 gives 10 months for 2022 and
 # 2 months for 2026
+window_months <- seq(
+  as.Date(study_window_start),
+  as.Date(study_window_end),
+  by = "month"
+)
+
+months_per_year <- tibble(index_year = year(window_months)) |>
+  count(index_year, name = "months_in_window")
+
 index_years <- index_years |>
-  mutate(
-    year_start = pmax(make_date(index_year, 1, 1), study_window_start),
-    year_end = pmin(make_date(index_year, 12, 31), study_window_end),
-    months_in_window = time_length(
-      interval(year_start, year_end + days(1)),
-      "month"
-    ),
-    n_per_month = n / months_in_window
-  )
+  left_join(months_per_year, by = "index_year") |>
+  mutate(n_per_month = n / months_in_window)
 
 # Stage labels in the order set in the ckd_config --------------------------
 index_years <- index_years |>
@@ -79,9 +77,6 @@ index_years <- index_years |>
 ###########################################################################
 # Figure
 ##########################################################################
-
-message("Draw the index year figure")
-
 index_year_plot <- ggplot(
   index_years,
   aes(x = factor(index_year), y = n_per_month, fill = stage_label)
@@ -95,9 +90,8 @@ index_year_plot <- ggplot(
 index_year_plot
 
 # Save -------------------------------------------------------------------
-message("Save the index year figure to ", output_directory)
 ggsave(
-  path(output_directory, "index_year.pdf"),
+  here::here(output_directory, "index_year.pdf"),
   index_year_plot,
   width = 120,
   height = 70,
@@ -105,7 +99,7 @@ ggsave(
   device = cairo_pdf
 )
 ggsave(
-  path(output_directory, "index_year.png"),
+  here::here(output_directory, "index_year.png"),
   index_year_plot,
   width = 120,
   height = 70,

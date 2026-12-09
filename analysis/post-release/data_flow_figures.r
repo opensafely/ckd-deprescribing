@@ -77,7 +77,6 @@ flow <- flow |> distinct()
 ###########################################################################
 # Labels
 ##########################################################################
-
 # Figure and table labels and collapsed groups ------------------
 # \u{2265} is the code for ≥
 flow_labels <- tribble(
