@@ -5,7 +5,7 @@
 # and sets the reference levels when converting them to factors.
 ##############################################################################
 
-fn_ref <- function(input, suffix = "", describe = TRUE) {
+fn_ref <- function(input) {
   ##############################################################################
   # Missing values
   # Many of these are defensive checks - the ehrQL should manage most of these
@@ -231,7 +231,7 @@ fn_ref <- function(input, suffix = "", describe = TRUE) {
     print("Set reference level for variable: basecov_cat_uacr_category")
     input$basecov_cat_uacr_category <- factor(
       input$basecov_cat_uacr_category,
-      levels = c("A1", "A2", "A3", "Missing")
+      levels = c("A1", "A2", "A3", "Not measured")
     )
   }
 
@@ -240,20 +240,7 @@ fn_ref <- function(input, suffix = "", describe = TRUE) {
     print("Set reference level for variable: basecov_cat_uacr_source")
     input$basecov_cat_uacr_source <- factor(
       input$basecov_cat_uacr_source,
-      levels = c("uACR", "uPCR", "Missing")
-    )
-  }
-
-  # Describe data ----------------------------------------------------------------------
-  if (isTRUE(describe)) {
-    fn_describe_data(
-      data = input,
-      filepath = here::here(
-        "output",
-        "data_descriptions",
-        suffix,
-        "post-ref.txt"
-      )
+      levels = c("uACR", "uPCR", "Not measured")
     )
   }
 

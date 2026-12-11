@@ -394,6 +394,7 @@ def add_basecov_columns(dataset, index_date, age, sex):
         # pulled through with table_from_file
         "basecov_num_age": age,
         "basecov_cat_sex": sex,
+        "basecov_date_index": index_date,
 
         # demographics
         "basecov_cat_ethnicity": get_latest_ethnicity(index_date, ethnicity_codes, grouping=6),

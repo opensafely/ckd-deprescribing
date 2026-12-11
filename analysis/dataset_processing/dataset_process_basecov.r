@@ -1,10 +1,9 @@
 ##########################################################################
-# This script does the following:
-# 1. Loads general baseline covariates, plus any medicine-specific
-#    covariate datasets in the .yaml args, and joins them on patient_id
-# 2. Preprocesses data (type formatting, dummy data modification)
+# This script does the following for each CKD stage in ckd_stages_included:
+# 1. Loads output/dataset_basecov_{ckd_stage}.arrow
+# 2. Preprocesses data (type formatting)
 # 3. Sets factor reference levels and handles missingness (fn_ref)
-# 4. Saves dataset_baseline_covariates_{label}_processed.arrow
+# 4. Saves dataset_basecov_processed_{ckd_stage}.arrow
 ##########################################################################
 
 # Import libraries and functions -----------------------------------------
@@ -13,14 +12,8 @@ library(fs)
 library(here)
 library(arrow)
 library(tidyverse)
-source(here::here("analysis", "config", "config.r"))
+library(jsonlite)
 source(here::here("analysis", "r_functions", "utilities", "fn_preprocess.r"))
-source(here::here(
-  "analysis",
-  "r_functions",
-  "utilities",
-  "fn_modify_dummy_data.r"
-))
 source(here::here(
   "analysis",
   "r_functions",
@@ -40,92 +33,97 @@ dir_create(here::here("output", "data"))
 dir_create(here::here(
   "output",
   "data_descriptions",
-  "process_baseline_covariates"
+  "process_basecov"
 ))
 
-# Import dates -----------------------------------------------------------
-message("Import dates")
-study_dates <- lapply(study_dates, function(x) as.Date(x))
-
-# Check args passed in with project.yaml, and create output_file_label ---
-# Probably only ever one arg but scaffolded for >1 just in case
-message("Read .yaml arguments")
-
-args <- commandArgs(trailingOnly = TRUE)
-message("args: ", paste(args, collapse = ", "))
-output_file_label <- if (length(args) == 0) {
-  "general"
-} else {
-  paste(args, collapse = "_")
-}
-
-# Load baseline covariates datasets -------------------------------
-# General covariates
-message("Load the dataset")
-input_filename <- "dataset_baseline_covariates_general.arrow"
-data_input <- arrow::open_dataset(
-  here::here("output", input_filename),
-  format = "ipc"
+# Import config ----------------------------------------------------------
+message("Import config")
+config <- read_json(
+  here::here("output", "ckd_cohort_config.json"),
+  simplifyVector = TRUE
 )
 
-# Medicine specific covariates - if specified
-for (name in args) {
-  other_covariates <- arrow::open_dataset(
+# Loop through included CKD stages, as in dataset_process_inex_ckd_cohort.r
+for (stage_name in config$ckd_stages_included) {
+  message(sprintf("\nProcess baseline covariates: %s", stage_name))
+
+  # Load the data
+  data_input <- arrow::open_dataset(
     here::here(
       "output",
-      sprintf("dataset_baseline_covariates_%s.arrow", name)
+      paste0("dataset_basecov_", stage_name, ".arrow")
     ),
     format = "ipc"
   )
-  data_input <- left_join(data_input, other_covariates, by = "patient_id")
-}
 
-# Preprocess data: transform variables and modify dummy data -------------
-data_preprocessed <- fn_preprocess(
-  arrow_data = data_input,
-  project_stage = "process_baseline_covariates",
-  index_date = study_dates$index_date
-) |>
-  collect()
+  # Type format the variables and add the stage
+  data_preprocessed <- fn_preprocess(
+    arrow_data = data_input,
+    one_row_per_patient = TRUE
+  ) |>
+    collect() |> # fn_ref needs data.frame called into memory
+    mutate(ckd_stage = stage_name)
 
-# fn_ref() handles missingness and sorts factor reference levels ---------
-data_ref <- fn_ref(
-  input = data_preprocessed,
-  suffix = "process_baseline_covariates",
-  describe = FALSE
-)
+  # uACR only counts if measured in the 2 years up to index (days 0 to 729)
+  data_preprocessed <- data_preprocessed |>
+    mutate(
+      uacr_in_window = coalesce(
+        basecov_date_uacr >= basecov_date_index - days(729),
+        FALSE
+      ),
+      # Boolean - T if date is within 2 years of index, F if not
+      basecov_num_uacr = if_else(uacr_in_window, basecov_num_uacr, NA),
+      basecov_date_uacr = if_else(uacr_in_window, basecov_date_uacr, NA),
+      basecov_cat_uacr_category = if_else(
+        uacr_in_window,
+        basecov_cat_uacr_category,
+        "Not measured"
+      ),
+      basecov_cat_uacr_source = if_else(
+        uacr_in_window,
+        basecov_cat_uacr_source,
+        "Not measured"
+      )
+    ) |>
+    select(-uacr_in_window)
 
-# Break certain continuous variables into categories ---------------------
-data_ref <- data_ref |>
-  mutate(
-    basecov_cat_n_scr_tests = cut(
-      basecov_num_n_scr_tests,
-      breaks = c(-Inf, 1, 3, 5, Inf),
-      labels = c("0-1", "2-3", "4-5", "6+")
-    )
-  )
-
-data_ref <- data_ref |>
-  mutate(
-    basecov_cat_cms = cut(
-      percent_rank(basecov_num_cms),
-      breaks = c(0, 0.25, 0.5, 0.75, 1),
-      labels = c("Q1", "Q2", "Q3", "Q4"),
-      include.lowest = TRUE
-    )
-  )
-
-# Save cleaned dataset to output folder ----------------------------------
-message("Saving cleaned dataset to output folder")
-
-data_ref |>
-  arrow::write_feather(
-    here::here(
+  # skimr() the input for diagnostics (before missingness is recoded)
+  fn_describe_data(
+    data = data_preprocessed,
+    filepath = here::here(
       "output",
-      "data",
-      sprintf(
-        "dataset_baseline_covariates_%s_processed.arrow",
-        output_file_label
+      "data_descriptions",
+      "process_basecov",
+      paste0(stage_name, "_input.txt")
+    )
+  )
+
+  # fn_ref() handles missingness and sorts factor reference levels
+  data_ref <- fn_ref(input = data_preprocessed)
+
+  # T/F for those who only have CKD in their morbidities.
+  data_ref <- data_ref |>
+    mutate(basecov_bin_cms_ckd_only = basecov_num_cms == 0.213652)
+
+  # skimr() the processed dataset for diagnostics
+  fn_describe_data(
+    data = data_ref,
+    filepath = here::here(
+      "output",
+      "data_descriptions",
+      "process_basecov",
+      paste0(stage_name, "_processed.txt")
+    )
+  )
+
+  # Save dataset
+  message(sprintf("Save %s baseline covariates to output/data/", stage_name))
+  data_ref |>
+    arrow::write_feather(
+      here::here(
+        "output",
+        "data",
+        paste0("dataset_basecov_processed_", stage_name, ".arrow")
       )
     )
-  )
+}
