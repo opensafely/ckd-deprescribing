@@ -3,7 +3,6 @@
 # 
 # add_basecov_columns() is the function to pull all 
 # the variables into a list to add to the dataset
-# (dataset_definition_baseline_covariates_general.py)
 
 # See protocols/protocol.md for full list of included covariates
 ###############################################################################

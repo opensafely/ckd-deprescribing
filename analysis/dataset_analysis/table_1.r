@@ -235,6 +235,7 @@ categorical_vars_wide <- categorical_vars_wide |>
   mutate(across(starts_with("N_sdc_applied"), as.character)) |>
   mutate(across(starts_with("N_sdc_applied"), ~ replace_na(., "[REDACTED]")))
 
+# Combine and order in a nice way
 table_1 <- bind_rows(categorical_vars_wide, continuous_vars_wide) |>
   arrange(
     factor(
