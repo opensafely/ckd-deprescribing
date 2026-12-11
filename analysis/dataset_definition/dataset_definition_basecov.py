@@ -2,7 +2,7 @@
 # This script does the following:
 # 1. Reads in the CKD stage from the --ckd_stage parameter
 # 2. Defines the population: dataset_inex_ckd_cohort_processed_{ckd_stage}.arrow
-# 3. Calls add_basecov_columns () to add covariate columns at each person's 
+# 3. Calls add_basecov_columns() to add covariate columns at each person's 
 #    index date
 #
 # Output: dataset_basecov_{ckd_stage}.arrow
