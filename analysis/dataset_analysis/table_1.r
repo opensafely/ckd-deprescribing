@@ -46,34 +46,34 @@ message("Process the dataset")
 # Create a CKD stage column
 dataset <- dataset |>
   mutate(
-    basecov_gen_cat_ckd_stage = paste0("G", basecov_gen_cat_ckd_stage)
+    basecov_cat_ckd_stage = paste0("G", basecov_cat_ckd_stage)
   )
 
 # Define the variables of interest for the table
 message("Define the variables of interest")
 
-strata_var <- "basecov_gen_cat_ckd_stage"
+strata_var <- "basecov_cat_ckd_stage"
 
 continuous_vars <- c(
-  "basecov_gen_num_age",
-  "basecov_gen_num_egfr_1",
-  "basecov_gen_num_sbp",
-  "basecov_gen_num_cms"
+  "basecov_num_age",
+  "basecov_num_egfr_1",
+  "basecov_num_sbp",
+  "basecov_num_cms"
   # add more
 )
 categorical_vars <- c(
-  "basecov_gen_cat_sex",
-  "basecov_gen_cat_ethnicity",
-  "basecov_gen_cat_imd",
-  "basecov_gen_cat_region",
-  "basecov_gen_bin_care_home",
-  "basecov_gen_bin_dm",
-  "basecov_gen_bin_cvd_history",
-  "basecov_gen_cat_uacr_category",
-  "basecov_gen_cat_bmi_category",
-  "basecov_gen_cat_smoker_status",
-  "basecov_gen_cat_n_scr_tests",
-  "basecov_gen_cat_cms"
+  "basecov_cat_sex",
+  "basecov_cat_ethnicity",
+  "basecov_cat_imd",
+  "basecov_cat_region",
+  "basecov_bin_care_home",
+  "basecov_bin_dm",
+  "basecov_bin_cvd_history",
+  "basecov_cat_uacr_category",
+  "basecov_cat_bmi_category",
+  "basecov_cat_smoker_status",
+  "basecov_cat_n_scr_tests",
+  "basecov_cat_cms"
   # add more
 )
 
@@ -193,10 +193,10 @@ continuous_vars_long <- tibble()
 
 # decide number of decimal places to round to for every continuous variable
 round_value_lookup <- c(
-  basecov_gen_num_age = 0,
-  basecov_gen_num_egfr_1 = 1,
-  basecov_gen_num_sbp = 0,
-  basecov_gen_num_cms = 2
+  basecov_num_age = 0,
+  basecov_num_egfr_1 = 1,
+  basecov_num_sbp = 0,
+  basecov_num_cms = 2
   # add more as becomes necessary - every continuous var needs to be here
 )
 
