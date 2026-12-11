@@ -392,53 +392,53 @@ def add_baseline_covariates_general(dataset, dataset_inex_cleaned):
 
     columns = {
         # pulled through from dataset_inex_cleaned
-        "basecov_gen_num_age": dataset_inex_cleaned.inex_dem_num_age,
-        "basecov_gen_cat_sex": dataset_inex_cleaned.inex_dem_cat_sex,
-        "basecov_gen_num_egfr_1": dataset_inex_cleaned.inex_num_egfr_1,
-        "basecov_gen_date_egfr_1": dataset_inex_cleaned.inex_ckd_date_scr_date_1,
-        "basecov_gen_cat_ckd_stage": dataset_inex_cleaned.inex_cat_ckd_stage,
+        "basecov_num_age": dataset_inex_cleaned.inex_dem_num_age,
+        "basecov_cat_sex": dataset_inex_cleaned.inex_dem_cat_sex,
+        "basecov_num_egfr_1": dataset_inex_cleaned.inex_num_egfr_1,
+        "basecov_date_egfr_1": dataset_inex_cleaned.inex_ckd_date_scr_date_1,
+        "basecov_cat_ckd_stage": dataset_inex_cleaned.inex_cat_ckd_stage,
 
         # demographics
-        "basecov_gen_cat_ethnicity": get_latest_ethnicity(index_date, ethnicity_codes, grouping=6),
-        "basecov_gen_cat_imd": get_imd(index_date, groups=5, max_imd=32844),
-        "basecov_gen_cat_region": region,
-        "basecov_gen_bin_care_home": care_home,
+        "basecov_cat_ethnicity": get_latest_ethnicity(index_date, ethnicity_codes, grouping=6),
+        "basecov_cat_imd": get_imd(index_date, groups=5, max_imd=32844),
+        "basecov_cat_region": region,
+        "basecov_bin_care_home": care_home,
 
         # clinical values
-        "basecov_gen_num_sbp": most_recent_sbp.numeric_value,
-        "basecov_gen_date_sbp": most_recent_sbp.date,
-        # "basecov_gen_num_cholesterol": most_recent_cholesterol.numeric_value,
-        # "basecov_gen_date_cholesterol": most_recent_cholesterol.date,
-        "basecov_gen_num_uacr": uacr_value,
-        "basecov_gen_date_uacr": uacr_date,
-        "basecov_gen_cat_uacr_category": uacr_category,
-        "basecov_gen_cat_uacr_source": uacr_source,
-        "basecov_gen_num_bmi_value": bmi_value,
-        "basecov_gen_cat_bmi_category": bmi_grouping,
-        "basecov_gen_date_bmi": bmi_measurement.date,
+        "basecov_num_sbp": most_recent_sbp.numeric_value,
+        "basecov_date_sbp": most_recent_sbp.date,
+        # "basecov_num_cholesterol": most_recent_cholesterol.numeric_value,
+        # "basecov_date_cholesterol": most_recent_cholesterol.date,
+        "basecov_num_uacr": uacr_value,
+        "basecov_date_uacr": uacr_date,
+        "basecov_cat_uacr_category": uacr_category,
+        "basecov_cat_uacr_source": uacr_source,
+        "basecov_num_bmi_value": bmi_value,
+        "basecov_cat_bmi_category": bmi_grouping,
+        "basecov_date_bmi": bmi_measurement.date,
 
         # smoking
-        "basecov_gen_cat_smoker_status": smoking_status,
+        "basecov_cat_smoker_status": smoking_status,
 
         # comorbidities
-        "basecov_gen_bin_dm": diabetes,
-        "basecov_gen_bin_cvd_history": cvd_history,
-        # "basecov_gen_bin_liver_disease": liver_disease,
-        # "basecov_gen_bin_cancer": cancer,
-        # "basecov_gen_bin_dementia": dementia,
-        # "basecov_gen_bin_copd": copd,
-        "basecov_gen_num_cms": cms_score,
+        "basecov_bin_dm": diabetes,
+        "basecov_bin_cvd_history": cvd_history,
+        # "basecov_bin_liver_disease": liver_disease,
+        # "basecov_bin_cancer": cancer,
+        # "basecov_bin_dementia": dementia,
+        # "basecov_bin_copd": copd,
+        "basecov_num_cms": cms_score,
 
         # recent events / healthcare interaction
-        # "basecov_gen_bin_falls": prior_falls,
-        # "basecov_gen_date_last_hosp_discharge": last_hosp_discharge_date,
-        # "basecov_gen_bin_structured_med_review": structured_med_review,
-        # "basecov_gen_date_care_facility_move": care_facility_move_date,
-        "basecov_gen_num_n_scr_tests": n_creatinine_tests
+        # "basecov_bin_falls": prior_falls,
+        # "basecov_date_last_hosp_discharge": last_hosp_discharge_date,
+        # "basecov_bin_structured_med_review": structured_med_review,
+        # "basecov_date_care_facility_move": care_facility_move_date,
+        "basecov_num_n_scr_tests": n_creatinine_tests
     }
 
     columns.update({
-        f"basecov_gen_bin_cms_{name}": value
+        f"basecov_bin_cms_{name}": value
         for name, value in cms_parts.items()
         })
 

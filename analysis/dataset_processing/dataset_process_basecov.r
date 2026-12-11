@@ -98,8 +98,8 @@ data_ref <- fn_ref(
 # Break certain continuous variables into categories ---------------------
 data_ref <- data_ref |>
   mutate(
-    basecov_gen_cat_n_scr_tests = cut(
-      basecov_gen_num_n_scr_tests,
+    basecov_cat_n_scr_tests = cut(
+      basecov_num_n_scr_tests,
       breaks = c(-Inf, 1, 3, 5, Inf),
       labels = c("0-1", "2-3", "4-5", "6+")
     )
@@ -107,8 +107,8 @@ data_ref <- data_ref |>
 
 data_ref <- data_ref |>
   mutate(
-    basecov_gen_cat_cms = cut(
-      percent_rank(basecov_gen_num_cms),
+    basecov_cat_cms = cut(
+      percent_rank(basecov_num_cms),
       breaks = c(0, 0.25, 0.5, 0.75, 1),
       labels = c("Q1", "Q2", "Q3", "Q4"),
       include.lowest = TRUE
