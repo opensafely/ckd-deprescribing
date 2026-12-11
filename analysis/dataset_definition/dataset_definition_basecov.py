@@ -1,39 +1,39 @@
 ##########################################################################
 # This script does the following:
-# 1. Reads study dates from output/study_dates.json
-# 2. Filters the population to patients in dataset_inex_cleaned
-# 3. Calls add_baseline_covariates() to add covariate columns
+# 1. Reads in the CKD stage from the --ckd_stage parameter
+# 2. Defines the population: dataset_inex_ckd_cohort_processed_{ckd_stage}.arrow
+# 3. Calls add_basecov_columns () to add covariate columns at each person's 
+#    index date
 #
-# Output: output/dataset_baseline_covariates_general.arrow
-#         (see yaml: generate_dataset_baseline_covariates_general)
-# Test: test_dataset_definition_baseline_covariates_general.py
+# Output: dataset_basecov_{ckd_stage}.arrow
+# Test: test_dataset_definition_basecov.py
 ##########################################################################
 
-from ehrql import create_dataset, table_from_file
-from fn_baseline_covariates_general import add_baseline_covariates_general
+from ehrql import create_dataset, table_from_file, get_parameter
+from fn_basecov import add_basecov_columns
 import datetime
 
-# define the project-relevant dates
-import json
-with open("output/study_dates.json") as f:
-    study_dates = json.load(f)
-index_date = study_dates["index_date"]
+# Read the .yaml parameter
+ckd_stage = get_parameter(name="ckd_stage", type=str, default="")
 
-# load dataset_inex_cleaned along with covariate columns
-dataset_inex_cleaned = table_from_file(
-    "output/data/dataset_inex_cleaned.arrow",
+# Population = present in the ckd_cohorts
+ckd_cohort = table_from_file(
+    f"output/data/dataset_inex_ckd_cohort_processed_{ckd_stage}.arrow",
     columns={
+        "inex_ckd_date_index_date": datetime.date,
         "inex_dem_num_age": float,
-        "inex_dem_cat_sex": str,
-        "inex_num_egfr_1": float,
-        "inex_ckd_date_scr_date_1": datetime.date,
-        "inex_cat_ckd_stage": str
+        "inex_dem_cat_sex": str
     }
 )
 
 # initialise new dataset
 dataset = create_dataset()
-dataset.define_population(dataset_inex_cleaned.exists_for_patient())
+dataset.define_population(ckd_cohort.exists_for_patient())
 
 # add baseline covariates to the dataset
-add_baseline_covariates_general(dataset, dataset_inex_cleaned)
+add_basecov_columns(
+    dataset=dataset,
+    index_date=ckd_cohort.inex_ckd_date_index_date,
+    age=ckd_cohort.inex_dem_num_age,
+    sex=ckd_cohort.inex_dem_cat_sex
+)
