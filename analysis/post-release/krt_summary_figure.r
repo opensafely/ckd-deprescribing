@@ -1,7 +1,7 @@
 ##########################################################################
 # This script does the following:
-# 1. Loads the released secondary_krt_summary.csv from release/
-# 2.
+# 1. Loads the released data_flow_*.csv and secondary_krt_summary.csv
+# 2. Plots the KRT exclusions as stacked bars (% of incident CKD cohort)
 ##########################################################################
 
 ###########################################################################
@@ -13,7 +13,7 @@ library(fs)
 library(here)
 library(tidyverse)
 library(jsonlite)
-library(patchwork)
+library(ggrepel)
 
 # Input and output folders -----------------------------------------------
 input_directory <- here::here("release", "raw")
@@ -33,53 +33,38 @@ config <- read_json(
 stages <- config$ckd_stages_included
 
 ###########################################################################
-# Load and manipulate data - primary care KRT data
+# Load primary care KRT data
 ##########################################################################
-# The primary care krt rows from the data_flow.csv files first
-
-primary_krt_summary <- data.frame()
+primary_krt <- data.frame()
 
 for (stage_name in stages) {
-  flow_krt_stage <- read_csv(
+  flow <- read_csv(
     # here::here(input_test, paste0("data_flow_", stage_name, ".csv")), # for testing
     here::here(input_directory, paste0("data_flow_", stage_name, ".csv")), # for real data
     col_types = cols(Description = col_character(), N = col_integer())
-  ) |>
-    filter(
-      str_detect(
-        Description,
-        "Aged between 18 and 110 on index date|KRT code before index is not"
-      )
-    ) |>
-    mutate(
-      stage = stage_name,
-      n_excluded_derived = lag(N) - N, # work out the differences
-      krt_group = case_when(
-        # rename for ease
-        str_detect(Description, "Aged between 18 and 110") ~ "pre_krt_filter",
-        str_detect(Description, "not dialysis") ~ "primary_dialysis",
-        str_detect(Description, "not transplant") ~ "primary_transplant"
-      )
-    )
-
-  primary_krt_summary <- bind_rows(primary_krt_summary, flow_krt_stage)
-}
-
-# Denominator and cohort size for each stage ----------------------------------
-primary_krt_totals <- primary_krt_summary |>
-  group_by(stage) |>
-  summarise(
-    n_pre_krt_filter = N[krt_group == "pre_krt_filter"], # total before any krt exc
-    n_cohort = N[krt_group == "primary_transplant"], # final cohorts after 1ry krt exc
-    primary_dialysis = n_excluded_derived[krt_group == "primary_dialysis"],
-    primary_transplant = n_excluded_derived[krt_group == "primary_transplant"]
   )
 
-###########################################################################
-# Load secondary care KRT data
-##########################################################################
+  # Pull the relevant lines' N from the flows
+  n_incident <- flow$N[str_detect(flow$Description, "Aged between 18 and 110")]
+  n_no_dialysis <- flow$N[str_detect(flow$Description, "not dialysis")]
+  n_cohort <- flow$N[str_detect(flow$Description, "not transplant")]
 
-secondary_krt_summary <- read_csv(
+  primary_krt <- bind_rows(
+    primary_krt,
+    data.frame(
+      stage = stage_name,
+      n_incident = n_incident,
+      primary_dialysis = n_incident - n_no_dialysis, # the number excluded
+      primary_transplant = n_no_dialysis - n_cohort, # the number excluded
+      n_cohort = n_cohort
+    )
+  )
+}
+
+###########################################################################
+# Load secondary care KRT data and combine with primary
+##########################################################################
+krt_counts <- read_csv(
   # here::here(input_test, "secondary_krt_summary.csv"), # for testing
   here::here(input_directory, "secondary_krt_summary.csv"), # for real data
   col_types = cols(
@@ -87,185 +72,150 @@ secondary_krt_summary <- read_csv(
     n = col_integer(),
     stage = col_character()
   )
-)
-
-###########################################################################
-# Combine with primary and create table of totals/pcts
-##########################################################################
-krt_totals_all <- secondary_krt_summary |>
-  filter(secondary_care_krt_type %in% c("dialysis", "transplant")) |>
+) |>
+  filter(secondary_care_krt_type %in% c("dialysis", "transplant")) |> # others not needed
   pivot_wider(
     names_from = secondary_care_krt_type,
     values_from = n,
-    names_prefix = "secondary_" # rename to match the primary krt_groups
+    names_prefix = "secondary_" # makes a secondary_dialysis and secondary_transplant column
   ) |>
-  left_join(primary_krt_totals, by = "stage") |>
-  mutate(no_krt = n_cohort - secondary_dialysis - secondary_transplant) |>
-  pivot_longer(
-    c(
-      no_krt,
-      secondary_transplant,
-      secondary_dialysis,
-      primary_transplant,
-      primary_dialysis
-    ),
-    names_to = "krt_group",
-    values_to = "n"
-  ) |>
-  group_by(stage) |>
+  left_join(primary_krt, by = "stage") |>
   mutate(
-    pct = 100 * n / n_pre_krt_filter, # percentage of all pre-krt filter
-    pct_krt = if_else(
-      # of those who had a KRT code, percentages
-      krt_group == "no_krt",
-      NA,
-      100 * n / sum(n[krt_group != "no_krt"])
-    )
-  ) |>
-  ungroup()
+    no_krt = n_cohort - secondary_dialysis - secondary_transplant,
+    stage = paste("CKD", str_replace(stage, "^g", "G")) # g4 -> CKD G4)
+  )
 
 ###########################################################################
-# Labels and ordering for the figure
+# Data for the figure
 ##########################################################################
-krt_totals_all <- krt_totals_all |>
+bar_lookup <- tribble(
+  ~krt_group             , ~bar ,
+  "n_cohort"             ,    1 ,
+  "primary_dialysis"     ,    1 ,
+  "primary_transplant"   ,    1 ,
+  "no_krt"               ,    2 ,
+  "secondary_dialysis"   ,    2 ,
+  "secondary_transplant" ,    2 ,
+  "no_krt"               ,    3
+) # allocate each value to one of the 3 bars in the planned graph
+
+# This makes a long table with columns stage, n_incident (the denominators), and then
+# the various krt_group(ings) and each n
+krt_long <- krt_counts |>
+  pivot_longer(-c(stage, n_incident), names_to = "krt_group", values_to = "n")
+
+# One row per block, stacked from the bottom in the lookup order
+krt_bars <- bar_lookup |>
+  left_join(krt_long, by = "krt_group", relationship = "many-to-many") |> # combine the bar groups
+  mutate(pct = 100 * n / n_incident) |> # each n gets a percentage
+  mutate(top = cumsum(pct), bottom = top - pct, .by = c(stage, bar))
+# then for each stage bar (out of the three), find top and bottom
+
+# One row per stage/bar, with the n total of each and the labels with the correct ns
+bar_labels <- krt_bars |>
+  summarise(n = sum(n), .by = c(stage, bar)) |>
   mutate(
-    krt_label = factor(
-      krt_group,
-      levels = c(
-        "primary_dialysis",
-        "primary_transplant",
-        "secondary_dialysis",
-        "secondary_transplant",
-        "no_krt"
-      ),
-      labels = c(
-        "Dialysis (primary care)",
-        "Transplant (primary care)",
-        "Dialysis (secondary care only)",
-        "Transplant (secondary care only)",
-        "No prior KRT code"
-      )
-    ),
-    stage_label = factor(
-      stage,
-      levels = stages,
-      labels = paste("CKD", str_replace(stages, "^g", "G"))
-    ),
-    segment_label = if_else(
-      krt_group == "no_krt",
-      "",
-      paste0(n, "\n(", round(pct_krt, 1), "%)")
+    label = paste0(
+      c("Incident CKD\ncohort", "Analysed\ncohort", "No KRT code\ncohort")[bar],
+      "\n(n = ",
+      prettyNum(n, big.mark = ","),
+      ")"
     )
   )
 
-# Finally a tiny table to help constrct geom_segment/geom_text
-bracket_data <- krt_totals_all |>
-  distinct(stage_label, n_cohort, n_pre_krt_filter) |>
-  mutate(cohort_pct = 100 * n_cohort / n_pre_krt_filter)
-
-
 ###########################################################################
-# Figures
+# Figure
 ##########################################################################
-krt_colours <- c(
-  "Dialysis (primary care)" = "#3b5b7e",
-  "Transplant (primary care)" = "#8fa9c4",
-  "Dialysis (secondary care only)" = "#9e4f6a",
-  "Transplant (secondary care only)" = "#d4a1b3",
-  "No prior KRT code" = "#d6d6d6"
-)
-
-# FIGURE A - Full bars (0-100%) ---------------------------------------------
-full_plot <- ggplot(
-  krt_totals_all,
-  aes(x = pct, y = stage_label, fill = krt_label)
-) +
-  geom_col(width = 0.7) + # bars
-  geom_segment(
-    # the line above the bars to indicate the actual cohort
-    data = bracket_data,
-    aes(x = 0, xend = cohort_pct, y = stage_label, yend = stage_label),
-    inherit.aes = FALSE,
-    position = position_nudge(y = 0.4),
-    linewidth = 0.5
-  ) +
-  geom_text(
-    # text above the line
-    data = bracket_data,
+krt_plot <- ggplot(krt_bars, aes(x = bar)) +
+  geom_rect(
+    # geom_col would be easier but stacks alphabetically
     aes(
-      x = cohort_pct / 2,
-      y = stage_label,
-      label = paste0(
-        "Analysed cohort: ",
-        n_cohort,
-        " (",
-        round(cohort_pct, 1),
-        "%)"
-      )
-    ),
-    inherit.aes = FALSE,
-    position = position_nudge(y = 0.47),
-    vjust = 0,
-    size = 6 / .pt
+      xmin = bar - 0.3,
+      xmax = bar + 0.3,
+      ymin = bottom, # set them the right heights
+      ymax = top,
+      fill = krt_group
+    )
   ) +
-  scale_fill_manual(values = krt_colours, limits = names(krt_colours)) +
-  scale_x_continuous(
-    labels = function(x) paste0(x, "%"), # add % to the values on X-axis
-    expand = expansion(mult = c(0, 0)) # stop padding at x=0 and x=100
-  ) +
-  scale_y_discrete(limits = rev) + # puts g4 on top and g5 on bottom
-  labs(
-    x = "% of patients eligible before KRT exclusion",
-    y = NULL,
-    fill = "Most recent KRT code before index"
-  ) +
-  theme_classic(base_size = 6)
-
-# FIGURE B - KRT patients only (0-100% of those with a KRT code) ------------
-krt_only_plot <- ggplot(
-  filter(krt_totals_all, krt_group != "no_krt"),
-  aes(x = pct_krt, y = stage_label, fill = krt_label)
-) +
-  geom_col(width = 0.7, show.legend = TRUE) +
   geom_text(
-    aes(label = segment_label),
-    position = position_stack(vjust = 0.5),
-    size = 6 / .pt,
-    lineheight = 0.9
+    # % in the middle of blocks big enough to hold it >5%
+    data = filter(krt_bars, pct >= 5),
+    aes(
+      y = (bottom + top) / 2, # text half way up each bar
+      label = sprintf("%.1f%%", pct),
+      colour = if_else(str_detect(krt_group, "dialysis"), "white", "black") # contrasting
+    ),
+    size = 5 / .pt
   ) +
-  scale_fill_manual(values = krt_colours, limits = names(krt_colours)) +
+  geom_text_repel(
+    # this is how to get the % to the right of thinner blocks
+    data = filter(krt_bars, pct < 5),
+    aes(x = bar + 0.3, y = (bottom + top) / 2, label = sprintf("%.1f%%", pct)),
+    nudge_x = 0.1, # puts the text at the end of the lines
+    direction = "y",
+    hjust = 0,
+    size = 5 / .pt,
+    segment.size = 0.3, # thickness of line. Def = 0.5 (very thick)
+    min.segment.length = 0, # without this no lines appear
+    box.padding = 0.1, # keeps the labels close together
+    seed = 1 # without this each figure is random
+  ) +
+  geom_text(
+    # bar names with n, drawn here as they differ between panels
+    data = bar_labels,
+    aes(y = 0, label = label),
+    vjust = 1.15, # hangs the text below the x-axis
+    size = 4.8 / .pt,
+    lineheight = 0.9 # keeps the labels tight
+  ) +
+  facet_wrap(~stage) + # splits into stages
+  scale_fill_manual(
+    # the colour coding
+    values = c(
+      primary_dialysis = "#3b5b7e",
+      primary_transplant = "#8fa9c4",
+      secondary_dialysis = "#9e4f6a",
+      secondary_transplant = "#d4a1b3"
+    ),
+    labels = c(
+      primary_dialysis = "Primary care: dialysis",
+      primary_transplant = "Primary care: transplant",
+      secondary_dialysis = "Secondary care only: dialysis",
+      secondary_transplant = "Secondary care only: transplant"
+    ),
+    na.value = "#dde3ea" # n_cohort and no_krt: the grey base of the bars
+  ) +
+  scale_colour_identity() + # tells ggplot to yse the colours
   scale_x_continuous(
-    labels = function(x) paste0(x, "%"),
-    expand = expansion(mult = c(0, 0))
+    breaks = NULL # no automatic labbelling on x-axis
   ) +
-  scale_y_discrete(limits = rev) +
-  labs(
-    x = "% of patients with a KRT code",
-    y = NULL,
-    fill = "Most recent KRT code before index"
+  scale_y_continuous(
+    labels = function(x) paste0(x, "%"), # label with %
+    expand = expansion(mult = c(0, 0.02)) # put the bars starting at the x-axis
   ) +
-  theme_classic(base_size = 6)
-
-# Combine panels A and B -----------------------------------------------------
-krt_plot <- full_plot /
-  krt_only_plot + # panel A on top of panel B
-  plot_layout(guides = "collect") + # merge the legends
-  plot_annotation(tag_levels = "A") # add A and B
+  coord_cartesian(clip = "off") + # lets the bar names sit below the axis
+  labs(x = NULL, y = "% of incident CKD cohort", fill = NULL) +
+  theme_classic(base_size = 6) +
+  theme(
+    legend.position = "bottom",
+    legend.box.spacing = unit(9, "mm"), # room for the bar names
+    legend.key.size = unit(3, "mm"), # makes the key boxes nice size
+    strip.background = element_blank() # prevents horrible boxes around stage names
+  )
 
 # Save -------------------------------------------------------------------
 ggsave(
   here::here(output_directory, "krt_summary.pdf"),
   krt_plot,
   width = 120,
-  height = 90,
-  units = "mm",
-  device = cairo_pdf
+  height = 70,
+  units = "mm"
 )
 ggsave(
   here::here(output_directory, "krt_summary.png"),
   krt_plot,
   width = 120,
-  height = 90,
+  height = 70,
   units = "mm",
   dpi = 600,
   bg = "white"
