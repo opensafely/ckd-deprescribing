@@ -13,6 +13,7 @@ library(here)
 library(fs)
 library(arrow)
 library(tidyverse)
+library(jsonlite)
 source(here::here(
   "analysis",
   "r_functions",
@@ -30,15 +31,27 @@ source(here::here(
 message("Create output folder")
 dir_create(here::here("output", "tables"))
 
-# Load the population dataset --------------------------------------------
-message("Load the desired columns of the dataset")
+# Load the processed baseline covariates for each stage ------------------
+message("Load the processed baseline covariates")
 
-input_filename <- "dataset_baseline_covariates_general_processed.arrow"
-dataset <- arrow::open_dataset(
-  here::here("output", "data", input_filename),
-  format = "ipc"
-) |>
-  collect()
+config <- read_json(
+  here::here("output", "ckd_cohort_config.json"),
+  simplifyVector = TRUE
+)
+
+dataset <- tibble()
+for (stage_name in config$ckd_stages_included) {
+  dataset <- bind_rows(
+    dataset,
+    arrow::read_feather(
+      here::here(
+        "output",
+        "data",
+        paste0("dataset_basecov_processed_", stage_name, ".arrow")
+      )
+    )
+  )
+}
 
 # Process the dataset -------------------------------------
 message("Process the dataset")
@@ -46,53 +59,43 @@ message("Process the dataset")
 # Create a CKD stage column
 dataset <- dataset |>
   mutate(
-    basecov_cat_ckd_stage = paste0("G", basecov_cat_ckd_stage)
+    ckd_stage = str_replace(ckd_stage, "^g", "G"), #g4 becomes G4
+    basecov_cat_index_year = as.character(year(basecov_date_index))
   )
 
 # Define the variables of interest for the table
 message("Define the variables of interest")
 
-strata_var <- "basecov_cat_ckd_stage"
+strata_var <- "ckd_stage"
 
 continuous_vars <- c(
   "basecov_num_age",
-  "basecov_num_egfr_1",
-  "basecov_num_sbp",
+  "basecov_num_egfr_index",
   "basecov_num_cms"
-  # add more
+  # "med_count"
 )
 categorical_vars <- c(
+  "basecov_cat_index_year",
   "basecov_cat_sex",
   "basecov_cat_ethnicity",
   "basecov_cat_imd",
   "basecov_cat_region",
-  "basecov_bin_care_home",
+  "basecov_cat_uacr_category",
   "basecov_bin_dm",
   "basecov_bin_cvd_history",
-  "basecov_cat_uacr_category",
-  "basecov_cat_bmi_category",
-  "basecov_cat_smoker_status",
-  "basecov_cat_n_scr_tests",
-  "basecov_cat_cms"
-  # add more
+  "basecov_bin_cms_ckd_only"
+  # "med_cat_polypharmacy"
 )
 
 # Calculate SDC_applied denominators
 message("Calculate denominators")
 
 totals <- dataset |>
-  # total numbers of people in the strata
+  # total numbers of people in each strata
   count(across(all_of(strata_var)), name = "stratum_N_sdc_applied") |>
   mutate(
     stratum_N_sdc_applied = as.integer(fn_apply_sdc(stratum_N_sdc_applied))
   )
-
-# add in overall total n - the sum of the rounded strata totals
-totals <- totals |>
-  bind_rows(tibble(
-    !!strata_var := "Overall",
-    stratum_N_sdc_applied = sum(totals$stratum_N_sdc_applied)
-  ))
 
 ############################################################################
 # Deal with the categorical variables first ---------------------------------
@@ -106,7 +109,7 @@ dataset <- dataset |>
 # Pivot long - allows for easy counts across each categorical variable.
 # Resulting columns:
 # - patient_id
-# - strata_var (whether that patient had CKD 4 or 5)
+# - strata_var (ckd_stage)
 # - characteristic (which is one row per patient per categorical_var)
 # - category (the patient's value for the given characteristic)
 message("---Pivot long for easy counting")
@@ -136,20 +139,6 @@ categorical_vars_counts <- categorical_vars_long |>
     name = "N"
   ) |>
   mutate(N_sdc_applied = as.integer(fn_apply_sdc(N)))
-
-# Then the overall counts - the sum of the SDC applied strata counts
-# sum(x, na.rm=TRUE) over two redacted/NA cells would produce 0, so
-# na_if() turns back to NA
-message("---Count overall numbers in each category")
-categorical_vars_counts <- categorical_vars_counts |>
-  bind_rows(
-    categorical_vars_counts |>
-      summarise(
-        N_sdc_applied = na_if(sum(N_sdc_applied, na.rm = TRUE), 0L),
-        .by = c(characteristic, category)
-      ) |>
-      mutate(!!strata_var := "Overall")
-  )
 
 # Add in percentages (using SDC principles)
 message("---Add in percentages")
@@ -194,8 +183,7 @@ continuous_vars_long <- tibble()
 # decide number of decimal places to round to for every continuous variable
 round_value_lookup <- c(
   basecov_num_age = 0,
-  basecov_num_egfr_1 = 1,
-  basecov_num_sbp = 0,
+  basecov_num_egfr_index = 1,
   basecov_num_cms = 2
   # add more as becomes necessary - every continuous var needs to be here
 )
@@ -207,7 +195,7 @@ for (variable in continuous_vars) {
   # set the round_value
   round_value <- round_value_lookup[[variable]]
 
-  # initially calculate the median_iqr for each strata_var strata
+  # calculate the median_iqr for each strata_var strata
   variable_summary <-
     fn_median_iqr(
       dataset,
@@ -215,17 +203,6 @@ for (variable in continuous_vars) {
       "median_iqr",
       strata_var,
       round_value = round_value
-    ) |>
-    # then bind on the overall median_iqr for that variable
-    bind_rows(
-      fn_median_iqr(
-        dataset,
-        variable,
-        "median_iqr",
-        character(0), # no stratification
-        round_value = round_value
-      ) |>
-        mutate(!!strata_var := "Overall")
     ) |>
     # then add label columns
     mutate(
@@ -258,7 +235,14 @@ categorical_vars_wide <- categorical_vars_wide |>
   mutate(across(starts_with("N_sdc_applied"), as.character)) |>
   mutate(across(starts_with("N_sdc_applied"), ~ replace_na(., "[REDACTED]")))
 
-table_1 <- bind_rows(categorical_vars_wide, continuous_vars_wide)
+table_1 <- bind_rows(categorical_vars_wide, continuous_vars_wide) |>
+  arrange(
+    factor(
+      characteristic,
+      levels = c("Total", categorical_vars, continuous_vars)
+    ),
+    category %in% c("Missing", "Not measured")
+  )
 
 # Save table 1
 message("Save outputs")

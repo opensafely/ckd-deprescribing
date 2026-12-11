@@ -136,6 +136,14 @@ actions:
         process_basecov_data_descriptions: output/data_descriptions/process_basecov/*.txt
 
 
+  table_1:
+    run: r:v3 analysis/dataset_analysis/table_1.r
+    needs: [study_config, dataset_process_basecov]
+    outputs:
+      moderately_sensitive:
+        table_1: output/tables/table_1.csv
+
+
   # generate_dataset_baseline_covariates_med_specific_ppis:
   #   run: >
   #     ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_covariates_med_specific.py
@@ -218,14 +226,6 @@ actions:
   #       meds_prevalence_subparagraph: output/data_descriptions/analyse_baseline_meds/meds_prevalence_subparagraph.csv
   #       meds_prevalence_paragraph: output/data_descriptions/analyse_baseline_meds/meds_prevalence_paragraph.csv
   #       bnf_chapters_frequency: output/data_descriptions/analyse_baseline_meds/bnf_chapters_frequency.csv
-
-
-  # table_1:
-  #   run: r:v3 analysis/dataset_analysis/table_1.r
-  #   needs: [dataset_process_baseline_covariates_general]
-  #   outputs:
-  #     moderately_sensitive:
-  #       table_1: output/tables/table_1.csv
 
 
   # generate_dataset_discont_meds_baseline_statins:
