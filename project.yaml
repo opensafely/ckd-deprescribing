@@ -95,6 +95,7 @@ actions:
         process_inex_ckd_cohort_index_year_summary: output/data_descriptions/process_inex_ckd_cohort/index_year_summary.csv
         process_inex_ckd_cohort_loop_restart_summary: output/data_descriptions/process_inex_ckd_cohort/loop_restart_summary.csv
         process_inex_ckd_cohort_secondary_krt_summary: output/data_descriptions/process_inex_ckd_cohort/secondary_krt_summary.csv
+        process_inex_ckd_cohort_cohort_overlap: output/data_descriptions/process_inex_ckd_cohort/cohort_overlap.csv
 
   
   # generate_dataset_baseline_covariates_general:
