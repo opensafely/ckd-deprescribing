@@ -31,7 +31,7 @@ source(here::here(
 message("Create output folder")
 dir_create(here::here("output", "tables"))
 
-# Load the processed baseline covariates for each stage ------------------
+# Load the config and the processed covariates for each stage ------------
 message("Load the processed baseline covariates")
 
 config <- read_json(
@@ -60,7 +60,7 @@ message("Process the dataset")
 dataset <- dataset |>
   mutate(
     ckd_stage = str_replace(ckd_stage, "^g", "G"), #g4 becomes G4
-    basecov_cat_index_year = as.character(year(basecov_date_index))
+    basecov_cat_index_year = factor(as.character(year(basecov_date_index)))
   )
 
 # Define the variables of interest for the table
@@ -75,6 +75,7 @@ continuous_vars <- c(
   # "med_count"
 )
 categorical_vars <- c(
+  # cat=factor, bin=bool
   "basecov_cat_index_year",
   "basecov_cat_sex",
   "basecov_cat_ethnicity",
@@ -102,7 +103,14 @@ totals <- dataset |>
 ############################################################################
 message("Categorical variables")
 
-# Enforce they are all strings
+# Keep the factor level order set in fn_ref.r for sorting the final table
+category_order <- dataset |>
+  select(all_of(categorical_vars)) |>
+  map(levels) |> # take all the factors
+  unlist(use.names = FALSE) |> # flatten to a single vector
+  unique()
+
+# Then change to strings - needed for pivot_longer
 dataset <- dataset |>
   mutate(across(all_of(categorical_vars), as.character))
 
@@ -119,14 +127,6 @@ categorical_vars_long <- dataset |>
     cols = -c(patient_id, all_of(strata_var)),
     names_to = "characteristic",
     values_to = "category"
-  ) |>
-  mutate(
-    category = case_when(
-      is.na(category) ~ "Missing",
-      category == "" ~ "Missing",
-      category == "unknown" ~ "Missing",
-      TRUE ~ as.character(category)
-    )
   )
 
 # Count the number of people in each characteristic/category/strata_var group
@@ -147,18 +147,17 @@ categorical_vars_counts <- categorical_vars_counts |>
   mutate(
     percent_sdc_applied = round(100 * N_sdc_applied / stratum_N_sdc_applied, 1)
   ) |>
-  filter(category != "FALSE") # remove FALSE binary rows
+  filter(category != "FALSE") |> # remove FALSE binary rows
+  mutate(category = if_else(category == "TRUE", "Yes", category)) # TRUE --> Yes
 
 # Add a row at the top which is the total numbers overall and in strata
 message("---And add rows for totals across strata_var")
 categorical_vars_counts <- bind_rows(
-  categorical_vars_counts |>
-    distinct(across(all_of(strata_var)), stratum_N_sdc_applied) |>
+  totals |>
     mutate(
       characteristic = "Total",
       category = "All",
-      N_sdc_applied = stratum_N_sdc_applied,
-      percent_sdc_applied = NA_real_
+      N_sdc_applied = stratum_N_sdc_applied
     ),
   categorical_vars_counts
 ) |>
@@ -208,7 +207,7 @@ for (variable in continuous_vars) {
     mutate(
       characteristic = variable,
       category = "Median (IQR)",
-      percent_sdc_applied = NA_real_
+      percent_sdc_applied = NA_character_
     )
 
   continuous_vars_long <- bind_rows(continuous_vars_long, variable_summary)
@@ -227,23 +226,51 @@ continuous_vars_wide <- continuous_vars_long |>
     values_from = c(N_sdc_applied, percent_sdc_applied)
   )
 
-# Build final table 1
+############################################################################
+# Build final table 1 ------------------------------------------------------
+############################################################################
 message("Build final table 1")
 
 # Coerce the categorical counts to strings so bind_rows works
 categorical_vars_wide <- categorical_vars_wide |>
   mutate(across(starts_with("N_sdc_applied"), as.character)) |>
-  mutate(across(starts_with("N_sdc_applied"), ~ replace_na(., "[REDACTED]")))
+  mutate(across(starts_with("N_sdc_applied"), ~ replace_na(., "[REDACTED]"))) |>
+  mutate(
+    across(
+      starts_with("percent_sdc_applied"),
+      ~ if_else(
+        characteristic == "Total",
+        NA_character_,
+        replace_na(as.character(.), "[REDACTED]")
+      )
+    )
+  )
 
-# Combine and order in a nice way
+
+# Row order and display labels for table 1
+characteristic_labels <- c(
+  "Total" = "Total",
+  "basecov_num_age" = "Age, years",
+  "basecov_cat_sex" = "Sex",
+  "basecov_num_egfr_index" = "eGFR at index, mL/min/1.73m\u00b2",
+  "basecov_cat_ethnicity" = "Ethnicity",
+  "basecov_cat_imd" = "Index of Multiple Deprivation",
+  "basecov_cat_region" = "Region",
+  "basecov_cat_index_year" = "Year of index date",
+  "basecov_cat_uacr_category" = "Albuminuria category",
+  "basecov_bin_dm" = "History of diabetes",
+  "basecov_bin_cvd_history" = "History of cardiovascular disease",
+  "basecov_num_cms" = "Cambridge Multimorbidity Score",
+  "basecov_bin_cms_ckd_only" = "No CMS conditions other than CKD"
+)
+
 table_1 <- bind_rows(categorical_vars_wide, continuous_vars_wide) |>
   arrange(
-    factor(
-      characteristic,
-      levels = c("Total", categorical_vars, continuous_vars)
-    ),
-    category %in% c("Missing", "Not measured")
-  )
+    factor(characteristic, levels = names(characteristic_labels)), # order above
+    category %in% c("Missing", "Not measured"), # put these levels last
+    factor(category, levels = category_order)
+  ) |>
+  mutate(characteristic = characteristic_labels[characteristic])
 
 # Save table 1
 message("Save outputs")
@@ -253,5 +280,6 @@ write_csv(
     "output",
     "tables",
     "table_1.csv"
-  )
+  ),
+  na = "" # so that blank values in the continuous rows come out blank
 )
