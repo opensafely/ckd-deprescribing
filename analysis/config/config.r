@@ -17,7 +17,8 @@ fs::dir_create(here::here("output"))
 ckd_cohort_config <- list(
   study_window_start = "2022-03-01",
   study_window_end = "2026-02-28",
-  follow_up_years = 4,
+  followup_window_end = "2026-10-31",
+  followup_days = 730,
   ckd_stages = list(
     g3a = list(upper = 60),
     g3b = list(upper = 45),
