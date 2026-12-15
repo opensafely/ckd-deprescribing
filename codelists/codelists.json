@@ -216,6 +216,60 @@
       "downloaded_at": "2026-05-29 13:22:19.855768Z",
       "sha": "9a0095e6e3484c801a015dcdeb6ff2f08d467e71"
     },
+    "user-mletts92-bnf-chapter-1-dmd.csv": {
+      "id": "user/mletts92/bnf-chapter-1-dmd/12759848",
+      "url": "https://www.opencodelists.org/codelist/user/mletts92/bnf-chapter-1-dmd/12759848/",
+      "downloaded_at": "2026-12-01 14:33:38.710662+00:00Z",
+      "sha": "52102df516fc23a2ba1de46c1d59b94ce551c7e1"
+    },
+    "user-mletts92-bnf-chapter-2-dmd.csv": {
+      "id": "user/mletts92/bnf-chapter-2-dmd/6056b1dd",
+      "url": "https://www.opencodelists.org/codelist/user/mletts92/bnf-chapter-2-dmd/6056b1dd/",
+      "downloaded_at": "2026-12-01 14:33:39.615252+00:00Z",
+      "sha": "27592904932318d76e8651eda545c5b8329baf0f"
+    },
+    "user-mletts92-bnf-chapter-3-dmd.csv": {
+      "id": "user/mletts92/bnf-chapter-3-dmd/2e37cb73",
+      "url": "https://www.opencodelists.org/codelist/user/mletts92/bnf-chapter-3-dmd/2e37cb73/",
+      "downloaded_at": "2026-12-01 14:33:40.180294+00:00Z",
+      "sha": "0e48404bcef851623ef2f23884232f9f64b3d78b"
+    },
+    "user-mletts92-bnf-chapter-4-dmd.csv": {
+      "id": "user/mletts92/bnf-chapter-4-dmd/7c18e508",
+      "url": "https://www.opencodelists.org/codelist/user/mletts92/bnf-chapter-4-dmd/7c18e508/",
+      "downloaded_at": "2026-12-01 14:33:41.359028+00:00Z",
+      "sha": "acf29daa05b0adcc16423f3a2736d31ceb09a640"
+    },
+    "user-mletts92-bnf-chapter-6-dmd.csv": {
+      "id": "user/mletts92/bnf-chapter-6-dmd/49f9fe9e",
+      "url": "https://www.opencodelists.org/codelist/user/mletts92/bnf-chapter-6-dmd/49f9fe9e/",
+      "downloaded_at": "2026-12-01 14:33:41.988796+00:00Z",
+      "sha": "232b52a3d156e3e142c6f6ee6f023769d7c75280"
+    },
+    "user-mletts92-bnf-chapter-7-dmd.csv": {
+      "id": "user/mletts92/bnf-chapter-7-dmd/17db1834",
+      "url": "https://www.opencodelists.org/codelist/user/mletts92/bnf-chapter-7-dmd/17db1834/",
+      "downloaded_at": "2026-12-01 14:33:42.560817+00:00Z",
+      "sha": "ea06f734504025fe067b1b246709f8375ae3f0c3"
+    },
+    "user-mletts92-bnf-chapter-8-dmd.csv": {
+      "id": "user/mletts92/bnf-chapter-8-dmd/65bc31c9",
+      "url": "https://www.opencodelists.org/codelist/user/mletts92/bnf-chapter-8-dmd/65bc31c9/",
+      "downloaded_at": "2026-12-01 14:33:43.120116+00:00Z",
+      "sha": "7ded2cbbae5a890167d9857fa41fb5b4e48e8871"
+    },
+    "user-mletts92-bnf-chapter-9-dmd.csv": {
+      "id": "user/mletts92/bnf-chapter-9-dmd/339d4b5f",
+      "url": "https://www.opencodelists.org/codelist/user/mletts92/bnf-chapter-9-dmd/339d4b5f/",
+      "downloaded_at": "2026-12-01 14:33:43.929558+00:00Z",
+      "sha": "3b9ddcb2d6173c600f1ca2513eedd14e3e5209da"
+    },
+    "user-mletts92-bnf-chapter-10-dmd.csv": {
+      "id": "user/mletts92/bnf-chapter-10-dmd/017e64f5",
+      "url": "https://www.opencodelists.org/codelist/user/mletts92/bnf-chapter-10-dmd/017e64f5/",
+      "downloaded_at": "2026-12-01 14:33:44.717289+00:00Z",
+      "sha": "5bc1e6937673dfb08ae9d836f3a9675450acfd98"
+    },
     "nhsd-primary-care-domain-refsets-dialysis_cod.csv": {
       "id": "nhsd-primary-care-domain-refsets/dialysis_cod/20260630",
       "url": "https://www.opencodelists.org/codelist/nhsd-primary-care-domain-refsets/dialysis_cod/20260630/",
