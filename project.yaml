@@ -206,6 +206,18 @@ actions:
         dataset_followup_g5: output/dataset_followup_g5.arrow
 
 
+  dataset_process_followup:
+    run: r:v3 analysis/dataset_processing/dataset_process_followup.r
+    needs: [study_config, generate_dataset_followup_g4, generate_dataset_followup_g5]
+    outputs:
+      highly_sensitive:
+        followup_processed: output/data/dataset_followup_processed_*.arrow
+      moderately_sensitive:
+        process_followup_data_descriptions: output/data_descriptions/process_followup/*.txt
+        process_followup_registration_summary: output/data_descriptions/process_followup/registration_followup_summary.csv
+        process_followup_state_summary: output/data_descriptions/process_followup/followup_state_summary.csv     
+
+
   # generate_dataset_baseline_covariates_med_specific_ppis:
   #   run: >
   #     ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_covariates_med_specific.py
