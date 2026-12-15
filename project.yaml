@@ -6,7 +6,6 @@ actions:
     run: r:v3 analysis/config/config.r
     outputs:
       highly_sensitive:
-        study_dates_json: output/study_dates.json
         ckd_cohort_config_json: output/ckd_cohort_config.json
 
 
@@ -97,208 +96,184 @@ actions:
         process_inex_ckd_cohort_loop_restart_summary: output/data_descriptions/process_inex_ckd_cohort/loop_restart_summary.csv
         process_inex_ckd_cohort_secondary_krt_summary: output/data_descriptions/process_inex_ckd_cohort/secondary_krt_summary.csv
 
-  generate_dataset_inex:
-    run: >
-        ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_inex.py
-        --dummy-tables dummy_tables/
-        --output output/dataset_inex.arrow
-      # --test-data-file analysis/dataset_definition/test_dataset_definition_inex.py
-    needs: [study_config]
-    outputs:
-      highly_sensitive:
-        dataset_inex: output/dataset_inex.arrow
+  
+  # generate_dataset_baseline_covariates_general:
+  #   run: >
+  #     ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_covariates_general.py
+  #     --dummy-tables dummy_tables/
+  #     --output output/dataset_baseline_covariates_general.arrow
+  #   #  --test-data-file analysis/dataset_definition/test_dataset_definition_baseline_covariates_general.py
+  #   needs: [study_config, dataset_cleaning_inex]
+  #   outputs:
+  #     highly_sensitive:
+  #       dataset_baseline_covariates_general: output/dataset_baseline_covariates_general.arrow
 
 
-  dataset_cleaning_inex:
-    run: r:v3 analysis/dataset_processing/dataset_cleaning_inex.r
-    needs: [generate_dataset_inex]
-    outputs:
-      highly_sensitive:
-        dataset_inex_cleaned: output/data/dataset_inex_cleaned.arrow
-      moderately_sensitive:
-        cleaning_inex_data_flow: output/data_descriptions/cleaning_inex/data_flow.csv
-        cleaning_inex_data_descriptions: output/data_descriptions/cleaning_inex/*.txt
-        cleaning_inex_med_count_summary: output/data_descriptions/cleaning_inex/med_count_summary.csv
-        cleaning_inex_ckd_sensitivity_counts: output/data_descriptions/cleaning_inex/ckd_sensitivity_counts.csv
+  # generate_dataset_baseline_covariates_med_specific_ppis:
+  #   run: >
+  #     ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_covariates_med_specific.py
+  #     --dummy-tables dummy_tables/
+  #     --output output/dataset_baseline_covariates_med_specific_ppis.arrow
+  #     -- --medicine ppis
+  #   needs: [study_config, dataset_cleaning_inex]
+  #   outputs:
+  #     highly_sensitive:
+  #       dataset_baseline_covariates_med_specific_ppis: output/dataset_baseline_covariates_med_specific_ppis.arrow
+
+
+  # generate_dataset_baseline_covariates_med_specific_statins:
+  #   run: >
+  #     ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_covariates_med_specific.py
+  #     --dummy-tables dummy_tables/
+  #     --output output/dataset_baseline_covariates_med_specific_statins.arrow
+  #     -- --medicine statins
+  #   needs: [study_config, dataset_cleaning_inex]
+  #   outputs:
+  #     highly_sensitive:
+  #       dataset_baseline_covariates_med_specific_statins: output/dataset_baseline_covariates_med_specific_statins.arrow
 
   
-  generate_dataset_baseline_covariates_general:
-    run: >
-      ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_covariates_general.py
-      --dummy-tables dummy_tables/
-      --output output/dataset_baseline_covariates_general.arrow
-    #  --test-data-file analysis/dataset_definition/test_dataset_definition_baseline_covariates_general.py
-    needs: [study_config, dataset_cleaning_inex]
-    outputs:
-      highly_sensitive:
-        dataset_baseline_covariates_general: output/dataset_baseline_covariates_general.arrow
+  # # Process baseline covariates - pass med_specific_{medicine} arg to combine general covariates with that medicine_specific covariates
+  # dataset_process_baseline_covariates_general:
+  #   run: r:v3 analysis/dataset_processing/dataset_process_baseline_covariates.r
+  #   needs: [study_config, generate_dataset_baseline_covariates_general]
+  #   outputs: 
+  #     highly_sensitive:
+  #       dataset_baseline_covariates_general_processed: output/data/dataset_baseline_covariates_general_processed.arrow
 
 
-  generate_dataset_baseline_covariates_med_specific_ppis:
-    run: >
-      ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_covariates_med_specific.py
-      --dummy-tables dummy_tables/
-      --output output/dataset_baseline_covariates_med_specific_ppis.arrow
-      -- --medicine ppis
-    needs: [study_config, dataset_cleaning_inex]
-    outputs:
-      highly_sensitive:
-        dataset_baseline_covariates_med_specific_ppis: output/dataset_baseline_covariates_med_specific_ppis.arrow
+  # dataset_process_baseline_covariates_med_specific_statins:
+  #   run: r:v3 analysis/dataset_processing/dataset_process_baseline_covariates.r med_specific_statins
+  #   needs: [study_config, generate_dataset_baseline_covariates_general, generate_dataset_baseline_covariates_med_specific_statins]
+  #   outputs: 
+  #     highly_sensitive:
+  #       dataset_baseline_covariates_med_specific_statins_processed: output/data/dataset_baseline_covariates_med_specific_statins_processed.arrow
 
 
-  generate_dataset_baseline_covariates_med_specific_statins:
-    run: >
-      ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_covariates_med_specific.py
-      --dummy-tables dummy_tables/
-      --output output/dataset_baseline_covariates_med_specific_statins.arrow
-      -- --medicine statins
-    needs: [study_config, dataset_cleaning_inex]
-    outputs:
-      highly_sensitive:
-        dataset_baseline_covariates_med_specific_statins: output/dataset_baseline_covariates_med_specific_statins.arrow
-
-  
-  # Process baseline covariates - pass med_specific_{medicine} arg to combine general covariates with that medicine_specific covariates
-  dataset_process_baseline_covariates_general:
-    run: r:v3 analysis/dataset_processing/dataset_process_baseline_covariates.r
-    needs: [study_config, generate_dataset_baseline_covariates_general]
-    outputs: 
-      highly_sensitive:
-        dataset_baseline_covariates_general_processed: output/data/dataset_baseline_covariates_general_processed.arrow
+  # dataset_process_baseline_covariates_med_specific_ppis:
+  #   run: r:v3 analysis/dataset_processing/dataset_process_baseline_covariates.r med_specific_ppis
+  #   needs: [study_config, generate_dataset_baseline_covariates_general, generate_dataset_baseline_covariates_med_specific_ppis]
+  #   outputs: 
+  #     highly_sensitive:
+  #       dataset_baseline_covariates_med_specific_ppis_processed: output/data/dataset_baseline_covariates_med_specific_ppis_processed.arrow
 
 
-  dataset_process_baseline_covariates_med_specific_statins:
-    run: r:v3 analysis/dataset_processing/dataset_process_baseline_covariates.r med_specific_statins
-    needs: [study_config, generate_dataset_baseline_covariates_general, generate_dataset_baseline_covariates_med_specific_statins]
-    outputs: 
-      highly_sensitive:
-        dataset_baseline_covariates_med_specific_statins_processed: output/data/dataset_baseline_covariates_med_specific_statins_processed.arrow
+  # generate_dataset_baseline_meds:
+  #   run: >
+  #     ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_meds.py
+  #     --dummy-tables dummy_tables/
+  #     --output output/dataset_baseline_meds.arrow
+  #   # --test-data-file analysis/dataset_definition/test_dataset_definition_baseline_meds.py
+  #   needs: [study_config, dataset_cleaning_inex]
+  #   outputs:
+  #     highly_sensitive:
+  #       dataset_baseline_meds: output/dataset_baseline_meds.arrow
 
 
-  dataset_process_baseline_covariates_med_specific_ppis:
-    run: r:v3 analysis/dataset_processing/dataset_process_baseline_covariates.r med_specific_ppis
-    needs: [study_config, generate_dataset_baseline_covariates_general, generate_dataset_baseline_covariates_med_specific_ppis]
-    outputs: 
-      highly_sensitive:
-        dataset_baseline_covariates_med_specific_ppis_processed: output/data/dataset_baseline_covariates_med_specific_ppis_processed.arrow
+  # dataset_process_baseline_meds:
+  #   run: r:v3 analysis/dataset_processing/dataset_process_baseline_meds.r
+  #   needs: [generate_dataset_baseline_meds, study_config]
+  #   outputs:
+  #     highly_sensitive:
+  #       dataset_baseline_meds_processed: output/data/dataset_baseline_meds_processed.arrow
+  #     moderately_sensitive:
+  #       process_baseline_meds_data_flow: output/data_descriptions/process_baseline_meds/data_flow.csv
+  #       process_baseline_meds_dmd_not_in_lookup: output/data_descriptions/process_baseline_meds/dmd_not_in_lookup.csv
+  #       process_baseline_meds_dmd_unmapped_to_bnf: output/data_descriptions/process_baseline_meds/dmd_unmapped_to_bnf.csv
+  #       process_baseline_meds_data_descriptions: output/data_descriptions/process_baseline_meds/*.txt
+  #       process_baseline_meds_route_classification_patient_summary: output/data_descriptions/process_baseline_meds/route_classification_patient_summary.csv
 
 
-  generate_dataset_baseline_meds:
-    run: >
-      ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_meds.py
-      --dummy-tables dummy_tables/
-      --output output/dataset_baseline_meds.arrow
-    # --test-data-file analysis/dataset_definition/test_dataset_definition_baseline_meds.py
-    needs: [study_config, dataset_cleaning_inex]
-    outputs:
-      highly_sensitive:
-        dataset_baseline_meds: output/dataset_baseline_meds.arrow
+  # analyse_baseline_meds:
+  #   run: r:v3 analysis/dataset_analysis/analyse_baseline_meds.r
+  #   needs: [dataset_process_baseline_meds, study_config]
+  #   outputs:
+  #     highly_sensitive:
+  #       dataset_baseline_meds_analysed: output/data/dataset_baseline_meds_analysed.arrow
+  #     moderately_sensitive:
+  #       analyse_baseline_meds_data_flow: output/data_descriptions/analyse_baseline_meds/data_flow.csv
+  #       counts_days_before_index: output/data_descriptions/analyse_baseline_meds/counts_days_before_index.csv
+  #       chronic_meds_summary_sens_analysis: output/data_descriptions/analyse_baseline_meds/chronic_meds_summary.csv
+  #       chronic_meds_frequency_sens_analysis: output/data_descriptions/analyse_baseline_meds/chronic_meds_frequency.csv
+  #       analyse_baseline_meds_data_descriptions: output/data_descriptions/analyse_baseline_meds/*.txt
+  #       meds_prevalence_substance: output/data_descriptions/analyse_baseline_meds/meds_prevalence_substance.csv
+  #       meds_prevalence_subparagraph: output/data_descriptions/analyse_baseline_meds/meds_prevalence_subparagraph.csv
+  #       meds_prevalence_paragraph: output/data_descriptions/analyse_baseline_meds/meds_prevalence_paragraph.csv
+  #       bnf_chapters_frequency: output/data_descriptions/analyse_baseline_meds/bnf_chapters_frequency.csv
 
 
-  dataset_process_baseline_meds:
-    run: r:v3 analysis/dataset_processing/dataset_process_baseline_meds.r
-    needs: [generate_dataset_baseline_meds, study_config]
-    outputs:
-      highly_sensitive:
-        dataset_baseline_meds_processed: output/data/dataset_baseline_meds_processed.arrow
-      moderately_sensitive:
-        process_baseline_meds_data_flow: output/data_descriptions/process_baseline_meds/data_flow.csv
-        process_baseline_meds_dmd_not_in_lookup: output/data_descriptions/process_baseline_meds/dmd_not_in_lookup.csv
-        process_baseline_meds_dmd_unmapped_to_bnf: output/data_descriptions/process_baseline_meds/dmd_unmapped_to_bnf.csv
-        process_baseline_meds_data_descriptions: output/data_descriptions/process_baseline_meds/*.txt
-        process_baseline_meds_route_classification_patient_summary: output/data_descriptions/process_baseline_meds/route_classification_patient_summary.csv
+  # table_1:
+  #   run: r:v3 analysis/dataset_analysis/table_1.r
+  #   needs: [dataset_process_baseline_covariates_general]
+  #   outputs:
+  #     moderately_sensitive:
+  #       table_1: output/tables/table_1.csv
 
 
-  analyse_baseline_meds:
-    run: r:v3 analysis/dataset_analysis/analyse_baseline_meds.r
-    needs: [dataset_process_baseline_meds, study_config]
-    outputs:
-      highly_sensitive:
-        dataset_baseline_meds_analysed: output/data/dataset_baseline_meds_analysed.arrow
-      moderately_sensitive:
-        analyse_baseline_meds_data_flow: output/data_descriptions/analyse_baseline_meds/data_flow.csv
-        counts_days_before_index: output/data_descriptions/analyse_baseline_meds/counts_days_before_index.csv
-        chronic_meds_summary_sens_analysis: output/data_descriptions/analyse_baseline_meds/chronic_meds_summary.csv
-        chronic_meds_frequency_sens_analysis: output/data_descriptions/analyse_baseline_meds/chronic_meds_frequency.csv
-        analyse_baseline_meds_data_descriptions: output/data_descriptions/analyse_baseline_meds/*.txt
-        meds_prevalence_substance: output/data_descriptions/analyse_baseline_meds/meds_prevalence_substance.csv
-        meds_prevalence_subparagraph: output/data_descriptions/analyse_baseline_meds/meds_prevalence_subparagraph.csv
-        meds_prevalence_paragraph: output/data_descriptions/analyse_baseline_meds/meds_prevalence_paragraph.csv
-        bnf_chapters_frequency: output/data_descriptions/analyse_baseline_meds/bnf_chapters_frequency.csv
+  # generate_dataset_discont_meds_baseline_statins:
+  #   run: >
+  #     ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_discont_meds_baseline.py
+  #     --dummy-tables dummy_tables/
+  #     --output output/dataset_discont_meds_baseline_statins.arrow
+  #     --
+  #     --medication statins
+  #   needs: [study_config, dataset_cleaning_inex]
+  #   outputs:
+  #     highly_sensitive:
+  #       dataset_discont_meds_baseline_statins: output/dataset_discont_meds_baseline_statins.arrow
 
 
-  table_1:
-    run: r:v3 analysis/dataset_analysis/table_1.r
-    needs: [dataset_process_baseline_covariates_general]
-    outputs:
-      moderately_sensitive:
-        table_1: output/tables/table_1.csv
+  # generate_dataset_discont_meds_baseline_ppis:
+  #   run: >
+  #     ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_discont_meds_baseline.py
+  #     --dummy-tables dummy_tables/
+  #     --output output/dataset_discont_meds_baseline_ppis.arrow
+  #     --
+  #     --medication ppis
+  #   needs: [study_config, dataset_cleaning_inex]
+  #   outputs:
+  #     highly_sensitive:
+  #       dataset_discont_meds_baseline_ppis: output/dataset_discont_meds_baseline_ppis.arrow
+  # # add another parameterised action to pull data up to index date for each moi
 
 
-  generate_dataset_discont_meds_baseline_statins:
-    run: >
-      ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_discont_meds_baseline.py
-      --dummy-tables dummy_tables/
-      --output output/dataset_discont_meds_baseline_statins.arrow
-      --
-      --medication statins
-    needs: [study_config, dataset_cleaning_inex]
-    outputs:
-      highly_sensitive:
-        dataset_discont_meds_baseline_statins: output/dataset_discont_meds_baseline_statins.arrow
+  # dataset_process_moi_at_baseline:
+  #   run: r:v3 analysis/discontinuation/dataset_processing/dataset_process_moi_at_baseline.r
+  #   needs: [generate_dataset_discont_meds_baseline_statins, generate_dataset_discont_meds_baseline_ppis, study_config]
+  #   outputs:
+  #     highly_sensitive:
+  #       dataset_statins_at_baseline_processed: output/data/dataset_statins_at_baseline_processed.arrow
+  #       dataset_statins_at_baseline_data_descriptions: output/data_descriptions/process_moi_at_baseline_statins/*.txt
+  #       dataset_ppis_at_baseline_processed: output/data/dataset_ppis_at_baseline_processed.arrow
+  #       dataset_ppis_at_baseline_data_descriptions: output/data_descriptions/process_moi_at_baseline_ppis/*.txt
+  #     moderately_sensitive:
+  #       statins_at_baseline_data_flow: output/data_descriptions/process_moi_at_baseline_statins/data_flow.csv
+  #       ppis_at_baseline_data_flow: output/data_descriptions/process_moi_at_baseline_ppis/data_flow.csv
+  #       # add more needs/outputs for each medication of interest
 
 
-  generate_dataset_discont_meds_baseline_ppis:
-    run: >
-      ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_discont_meds_baseline.py
-      --dummy-tables dummy_tables/
-      --output output/dataset_discont_meds_baseline_ppis.arrow
-      --
-      --medication ppis
-    needs: [study_config, dataset_cleaning_inex]
-    outputs:
-      highly_sensitive:
-        dataset_discont_meds_baseline_ppis: output/dataset_discont_meds_baseline_ppis.arrow
-  # add another parameterised action to pull data up to index date for each moi
+  # generate_dataset_discont_meds_follow_up_statins:
+  #   run: >
+  #     ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_discont_meds_follow_up.py
+  #     --dummy-tables dummy_tables/
+  #     --output output/dataset_discont_meds_follow_up_statins.arrow
+  #     --
+  #     --medication statins
+  #   needs: [study_config, dataset_process_moi_at_baseline]
+  #   outputs:
+  #     highly_sensitive:
+  #       dataset_discont_meds_follow_up_statins: output/dataset_discont_meds_follow_up_statins.arrow
 
 
-  dataset_process_moi_at_baseline:
-    run: r:v3 analysis/discontinuation/dataset_processing/dataset_process_moi_at_baseline.r
-    needs: [generate_dataset_discont_meds_baseline_statins, generate_dataset_discont_meds_baseline_ppis, study_config]
-    outputs:
-      highly_sensitive:
-        dataset_statins_at_baseline_processed: output/data/dataset_statins_at_baseline_processed.arrow
-        dataset_statins_at_baseline_data_descriptions: output/data_descriptions/process_moi_at_baseline_statins/*.txt
-        dataset_ppis_at_baseline_processed: output/data/dataset_ppis_at_baseline_processed.arrow
-        dataset_ppis_at_baseline_data_descriptions: output/data_descriptions/process_moi_at_baseline_ppis/*.txt
-      moderately_sensitive:
-        statins_at_baseline_data_flow: output/data_descriptions/process_moi_at_baseline_statins/data_flow.csv
-        ppis_at_baseline_data_flow: output/data_descriptions/process_moi_at_baseline_ppis/data_flow.csv
-        # add more needs/outputs for each medication of interest
-
-
-  generate_dataset_discont_meds_follow_up_statins:
-    run: >
-      ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_discont_meds_follow_up.py
-      --dummy-tables dummy_tables/
-      --output output/dataset_discont_meds_follow_up_statins.arrow
-      --
-      --medication statins
-    needs: [study_config, dataset_process_moi_at_baseline]
-    outputs:
-      highly_sensitive:
-        dataset_discont_meds_follow_up_statins: output/dataset_discont_meds_follow_up_statins.arrow
-
-
-  generate_dataset_discont_meds_follow_up_ppis:
-    run: >
-      ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_discont_meds_follow_up.py
-      --dummy-tables dummy_tables/
-      --output output/dataset_discont_meds_follow_up_ppis.arrow
-      --
-      --medication ppis
-    needs: [study_config, dataset_process_moi_at_baseline]
-    outputs:
-      highly_sensitive:
-        dataset_discont_meds_follow_up_ppis: output/dataset_discont_meds_follow_up_ppis.arrow
-    # add another parameterised action to pull followup data for each moi
+  # generate_dataset_discont_meds_follow_up_ppis:
+  #   run: >
+  #     ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_discont_meds_follow_up.py
+  #     --dummy-tables dummy_tables/
+  #     --output output/dataset_discont_meds_follow_up_ppis.arrow
+  #     --
+  #     --medication ppis
+  #   needs: [study_config, dataset_process_moi_at_baseline]
+  #   outputs:
+  #     highly_sensitive:
+  #       dataset_discont_meds_follow_up_ppis: output/dataset_discont_meds_follow_up_ppis.arrow
+  #   # add another parameterised action to pull followup data for each moi
