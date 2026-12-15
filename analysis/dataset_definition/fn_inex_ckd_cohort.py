@@ -101,7 +101,7 @@ def define_ckd_cohorts(
 
     has_egfr0 = egfr0_date.is_not_null()
 
-    # for interest: flag when a single registration spans eGFR0 to eGFR2
+    # flag when a single registration spans eGFR0 to eGFR2
     same_registration = (
         practice_registrations
         .spanning(egfr0_date, egfr2_date)

@@ -43,8 +43,8 @@ fn_flag_chronic_meds <- function(
   index_date,
   config_name = NULL
 ) {
-  window_start <- index_date - config$lookback_days
-  halfway_point <- index_date - (config$lookback_days / 2)
+  window_start <- index_date - (config$lookback_days - 1)
+  halfway_point <- index_date - (config$lookback_days / 2 - 1)
 
   result <- data |>
     filter(
