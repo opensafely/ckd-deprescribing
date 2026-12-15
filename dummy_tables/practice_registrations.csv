@@ -14,11 +14,11 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 13,,North East,803,1908-08-01
 14,,,753,1979-05-01
 15,,East Midlands,668,1926-05-01
-16,,West Midlands,18,2012-04-01
+16,2026-01-12,West Midlands,18,2012-04-01
 17,,West Midlands,869,1928-03-01
 18,,North East,532,1903-05-01
 19,,,407,1973-03-01
-20,,,64,1900-11-01
+20,2025-03-05,,64,1900-11-01
 21,,Yorkshire and The Humber,310,2011-07-01
 22,,West Midlands,539,1918-12-01
 23,,,854,1963-04-01
@@ -28,21 +28,24 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 27,,East,243,1909-11-01
 28,,,120,1966-11-01
 29,,,998,2015-05-01
-30,,East,48,1964-10-01
+30,2025-11-27,East,48,1964-10-01
+30,,East,428,2025-11-28
 31,,,432,1959-09-01
 32,,East Midlands,426,1991-07-01
 33,,West Midlands,84,1904-09-01
 34,,,388,1949-03-01
 35,,East Midlands,280,1954-02-01
-36,,North East,883,2019-07-01
+36,2025-03-21,North East,883,2019-07-01
+36,,North East,124,2025-07-08
 37,,Yorkshire and The Humber,17,1910-02-01
 38,,,950,1950-04-01
 39,,North West,972,1988-07-01
-40,,West Midlands,5,1967-02-01
+40,2024-07-02,West Midlands,5,1967-02-01
 41,,,756,1972-04-01
 42,,South East,594,1938-03-01
 43,,South West,164,1998-05-01
-44,,East Midlands,355,1908-11-01
+44,2025-12-06,East Midlands,355,1908-11-01
+44,,East Midlands,379,2025-12-07
 45,,West Midlands,336,1901-05-01
 46,,,950,2002-04-01
 47,,,366,1975-07-01
@@ -60,7 +63,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 59,,East,963,2007-12-01
 60,,,25,1918-03-01
 61,,,990,2015-09-01
-62,,West Midlands,306,1989-12-01
+62,2025-09-21,West Midlands,306,1989-12-01
+62,,West Midlands,403,2025-09-21
 63,,,126,1998-05-01
 64,,North West,11,1995-08-01
 65,,North East,591,1922-03-01
@@ -80,7 +84,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 79,,North West,975,2021-04-01
 80,,,465,1908-08-01
 81,,London,175,1970-10-01
-82,,South West,98,1975-07-01
+82,2024-06-07,South West,98,1975-07-01
+82,,South West,450,2024-12-04
 83,,East,839,2009-03-01
 84,,North East,728,1997-10-01
 85,,Yorkshire and The Humber,189,1915-02-01
@@ -105,19 +110,22 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 104,,East,31,1956-07-01
 105,,,576,1943-11-01
 106,,,842,1989-11-01
-107,,North East,183,2013-04-01
+107,2025-01-17,North East,183,2013-04-01
+107,,North East,786,2025-01-17
 108,,,474,1932-11-01
 109,,Yorkshire and The Humber,202,1986-12-01
 110,,North East,898,1942-06-01
 111,,,504,2025-05-01
 112,,North West,911,1940-05-01
-113,,,205,1934-02-01
+113,2025-04-03,,205,1934-02-01
+113,,,435,2025-04-04
 114,,East,455,1918-04-01
 115,,,898,1901-07-01
 116,,North East,520,1924-04-01
 117,,Yorkshire and The Humber,777,1901-06-01
 118,,South East,329,1974-05-01
-119,,East Midlands,986,1947-06-01
+119,2024-05-10,East Midlands,986,1947-06-01
+119,,East Midlands,431,2024-05-11
 120,,London,609,1924-01-01
 121,,,970,1985-04-01
 122,,,10,1930-10-01
@@ -125,12 +133,15 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 124,,South East,920,1932-06-01
 125,,North West,701,2008-07-01
 126,,London,852,1939-08-01
-127,,East Midlands,0,1998-03-01
+127,2025-06-19,East Midlands,0,1998-03-01
+127,,East Midlands,892,2025-06-19
 128,,South West,744,1969-09-01
 129,,North East,316,2023-12-01
 130,,,659,2010-04-01
-131,,,210,1908-08-01
-132,,North East,883,1915-10-01
+131,2025-07-25,,210,1908-08-01
+131,,,431,2025-07-26
+132,2024-08-25,North East,883,1915-10-01
+132,,North East,299,2024-08-26
 133,,East Midlands,233,1901-10-01
 134,,East Midlands,972,2003-10-01
 135,,West Midlands,962,1935-08-01
@@ -152,7 +163,7 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 151,,,614,2012-02-01
 152,,East,211,2001-11-01
 153,,Yorkshire and The Humber,844,1905-06-01
-154,,,705,1915-11-01
+154,2026-02-24,,705,1915-11-01
 155,,North East,144,1986-02-01
 156,,,906,1917-09-01
 157,,,92,1981-02-01
@@ -207,9 +218,12 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 206,,East Midlands,636,1953-09-01
 207,,South West,442,1924-02-01
 208,,North West,366,2025-04-01
-209,,North East,111,1976-11-01
+209,2023-05-05,North East,111,1976-11-01
+209,2024-02-18,North East,760,2023-05-06
+209,,North East,465,2024-02-19
 210,,West Midlands,836,1953-05-01
-211,,North West,108,1939-10-01
+211,2025-10-03,North West,108,1939-10-01
+211,,North West,242,2025-10-04
 212,,North East,391,1967-02-01
 213,,Yorkshire and The Humber,587,2013-09-01
 214,,North East,828,1951-06-01
@@ -238,7 +252,7 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 237,,North West,281,1964-10-01
 238,,,4,2026-01-01
 239,,North West,740,1998-04-01
-240,,,676,1961-07-01
+240,2025-03-19,,676,1961-07-01
 241,,East Midlands,271,1904-07-01
 242,,,707,1955-12-01
 243,,East Midlands,520,1971-08-01
@@ -263,7 +277,7 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 262,,East Midlands,761,1938-03-01
 263,,London,143,1984-08-01
 264,,,843,2013-09-01
-265,,,250,2026-06-01
+265,,,210,2026-02-25
 266,,East,701,1954-07-01
 267,,East,433,1940-03-01
 268,,,662,1972-01-01
@@ -299,12 +313,16 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 298,,North East,952,1940-02-01
 299,,East Midlands,718,1921-03-01
 300,,North West,96,1968-08-01
-301,,,871,1991-11-01
+301,2025-05-04,,871,1991-11-01
+301,2026-02-22,,546,2025-05-04
+301,,,911,2026-02-23
 302,,West Midlands,157,1908-01-01
 303,,North West,522,1967-02-01
 304,,East Midlands,172,1921-03-01
 305,,,99,1995-10-01
-306,,North East,386,2022-04-01
+306,2023-02-23,North East,386,2022-04-01
+306,2023-10-26,North East,191,2023-02-24
+306,,North East,191,2023-10-27
 307,,North East,77,2012-12-01
 308,,North West,675,1909-03-01
 309,,South East,616,1938-09-01
@@ -316,7 +334,7 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 315,,West Midlands,230,1973-07-01
 316,,East Midlands,894,1918-10-01
 317,,East Midlands,354,1998-10-01
-318,,West Midlands,443,1971-01-01
+318,2026-01-03,West Midlands,443,1971-01-01
 319,,Yorkshire and The Humber,616,1966-07-01
 320,,Yorkshire and The Humber,320,1924-09-01
 321,,North West,950,1912-03-01
@@ -345,7 +363,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 344,,East,201,1920-02-01
 345,,East Midlands,755,1907-08-01
 346,,South East,501,2019-09-01
-347,,North West,634,1919-09-01
+347,2025-06-18,North West,634,1919-09-01
+347,,North West,467,2025-06-19
 348,,North West,556,1930-06-01
 349,,South West,371,1980-12-01
 350,,East Midlands,330,1932-03-01
@@ -361,7 +380,7 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 360,,East,592,2020-10-01
 361,,,996,1912-08-01
 362,,South West,16,2019-06-01
-363,,London,625,1901-11-01
+363,2025-08-12,London,625,1901-11-01
 364,,East Midlands,672,1901-11-01
 365,,North East,27,1947-09-01
 366,,North East,493,1940-06-01
@@ -375,7 +394,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 374,,,392,2007-10-01
 375,,,280,1927-07-01
 376,,,833,1999-03-01
-377,,South West,621,1996-11-01
+377,2023-04-18,South West,621,1996-11-01
+377,,South West,592,2024-04-08
 378,,East Midlands,308,1962-04-01
 379,,North West,244,1914-07-01
 380,,East Midlands,585,1977-05-01
@@ -385,26 +405,29 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 384,,East Midlands,472,2024-09-01
 385,,East Midlands,464,2017-11-01
 386,,East Midlands,130,1977-08-01
-387,,,379,1966-09-01
+387,2026-01-17,,379,1966-09-01
 388,,,844,1914-09-01
 389,,London,268,2022-06-01
 390,,London,483,1982-05-01
-391,,North East,583,1992-04-01
+391,2025-10-28,North East,583,1992-04-01
+391,,North East,129,2025-10-28
 392,,North East,678,1961-05-01
 393,,London,850,1940-07-01
 394,,North West,984,1909-12-01
 395,,,841,1956-11-01
 396,,East,8,1917-11-01
 397,,,875,2019-11-01
-398,,East Midlands,709,2014-03-01
+398,2025-10-07,East Midlands,709,2014-03-01
 399,,,831,1985-05-01
 400,,,918,1936-05-01
 401,,North West,761,1942-11-01
 402,,East Midlands,246,1967-07-01
 403,,North East,305,1961-05-01
-404,,,117,2007-04-01
+404,2023-12-17,,117,2007-04-01
+404,,,375,2024-05-08
 405,,North East,327,1949-08-01
-406,,North West,197,1998-10-01
+406,2024-09-20,North West,197,1998-10-01
+406,,North West,457,2024-09-21
 407,,West Midlands,397,2013-05-01
 408,,,793,1915-11-01
 409,,East Midlands,707,1927-06-01
@@ -417,7 +440,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 416,,North East,773,1965-01-01
 417,,North West,476,1905-01-01
 418,,,795,2024-10-01
-419,,East Midlands,480,1902-01-01
+419,2026-02-23,East Midlands,480,1902-01-01
+419,,East Midlands,859,2026-02-24
 420,,East Midlands,4,2014-03-01
 421,,,499,2023-12-01
 422,,,615,2016-09-01
@@ -445,7 +469,7 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 444,,South West,698,1983-08-01
 445,,North West,519,2013-06-01
 446,,North East,189,1979-08-01
-447,,North East,898,1910-03-01
+447,2025-08-27,North East,898,1910-03-01
 448,,North West,639,1961-06-01
 449,,North West,947,1933-08-01
 450,,,144,1905-12-01
@@ -466,19 +490,22 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 465,,,792,1930-07-01
 466,,,162,1944-07-01
 467,,,961,1923-04-01
-468,,,958,2023-08-01
+468,2025-03-05,,958,2023-08-01
+468,,,681,2025-03-05
 469,,North West,457,1999-11-01
-470,,North East,196,1999-12-01
+470,2025-09-28,North East,196,1999-12-01
 471,,West Midlands,127,1960-01-01
 472,,West Midlands,983,2014-11-01
 473,,Yorkshire and The Humber,596,1954-04-01
 474,,,794,1922-12-01
-475,,North West,587,1906-07-01
+475,2025-08-31,North West,587,1906-07-01
+475,,North West,937,2025-09-01
 476,,East Midlands,479,1971-08-01
 477,,,834,1967-05-01
 478,,East Midlands,187,2007-10-01
 479,,,809,1941-11-01
-480,,,655,1997-01-01
+480,2025-07-16,,655,1997-01-01
+480,,,808,2025-07-17
 481,,West Midlands,530,1903-09-01
 482,,East Midlands,940,1999-09-01
 483,,West Midlands,668,2023-03-01
@@ -501,7 +528,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 500,,East,340,1925-12-01
 501,,East,946,1931-08-01
 502,,North East,522,1969-12-01
-503,,London,17,2002-04-01
+503,2026-02-01,London,17,2002-04-01
+503,,London,901,2026-02-02
 504,,North East,111,2009-02-01
 505,,South West,476,1959-04-01
 506,,East Midlands,337,1926-08-01
@@ -529,7 +557,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 528,,,824,2000-01-01
 529,,East Midlands,957,1993-02-01
 530,,,973,2024-04-01
-531,,North East,664,1935-04-01
+531,2024-10-11,North East,664,1935-04-01
+531,,North East,810,2024-10-11
 532,,South West,31,1981-02-01
 533,,,854,2000-10-01
 534,,,163,1946-01-01
@@ -582,16 +611,19 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 581,,,740,1911-03-01
 582,,East Midlands,194,1972-05-01
 583,,,55,1918-05-01
-584,,,16,2013-04-01
+584,2024-12-14,,16,2013-04-01
 585,,,1,2024-07-01
-586,,,569,1941-03-01
+586,2025-12-03,,569,1941-03-01
 587,,West Midlands,39,2014-06-01
-588,,North West,406,2003-01-01
+588,2024-07-11,North West,406,2003-01-01
+588,,North West,825,2024-11-19
 589,,London,860,2000-12-01
 590,,West Midlands,616,1976-10-01
 591,,South West,912,1989-12-01
 592,,North East,689,2001-01-01
-593,,North East,36,2005-05-01
+593,2025-07-29,North East,36,2005-05-01
+593,2025-10-30,North East,692,2025-07-29
+593,,North East,469,2025-10-31
 594,,Yorkshire and The Humber,855,1937-07-01
 595,,South West,356,1914-12-01
 596,,London,470,1994-03-01
@@ -612,7 +644,9 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 611,,North West,652,1937-09-01
 612,,,288,1986-10-01
 613,,North West,726,2015-03-01
-614,,,860,1965-06-01
+614,2024-05-04,,860,1965-06-01
+614,2025-03-03,,798,2024-05-05
+614,,,667,2025-03-04
 615,,London,353,2002-04-01
 616,,North East,431,1977-03-01
 617,,South West,463,1915-06-01
@@ -636,7 +670,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 635,,North East,126,1983-09-01
 636,,East Midlands,425,2015-02-01
 637,,West Midlands,222,1901-06-01
-638,,,894,2018-09-01
+638,2026-01-08,,894,2018-09-01
+638,,,229,2026-01-08
 639,,East,494,2001-09-01
 640,,,767,1916-01-01
 641,,East Midlands,360,1912-07-01
@@ -647,7 +682,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 646,,,992,1948-08-01
 647,,,820,2009-10-01
 648,,Yorkshire and The Humber,339,1961-01-01
-649,,,178,2015-04-01
+649,2023-11-16,,178,2015-04-01
+649,,,210,2023-11-16
 650,,,119,1966-05-01
 651,,,504,1924-07-01
 652,,East,300,1982-01-01
@@ -669,7 +705,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 668,,South West,98,1962-07-01
 669,,,837,1926-03-01
 670,,Yorkshire and The Humber,843,1935-08-01
-671,,North East,297,1974-08-01
+671,2026-02-04,North East,297,1974-08-01
+671,,North East,374,2026-02-05
 672,,North East,537,1951-12-01
 673,,,710,1948-06-01
 674,,Yorkshire and The Humber,799,2006-11-01
@@ -678,13 +715,16 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 677,,East,162,2008-11-01
 678,,Yorkshire and The Humber,120,2013-09-01
 679,,London,744,1950-12-01
-680,,London,375,2005-02-01
+680,2023-10-29,London,375,2005-02-01
+680,,London,784,2023-10-30
 681,,,949,1948-10-01
-682,,East,617,1978-03-01
+682,2025-04-09,East,617,1978-03-01
+682,,East,438,2025-07-16
 683,,East Midlands,504,1932-04-01
 684,,East Midlands,517,1993-08-01
 685,,,849,1917-02-01
-686,,,990,1984-09-01
+686,2025-01-26,,990,1984-09-01
+686,,,724,2025-08-09
 687,,London,748,1991-03-01
 688,,East Midlands,301,2002-08-01
 689,,East,742,2007-04-01
@@ -704,7 +744,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 703,,North West,780,1909-12-01
 704,,,455,1986-10-01
 705,,West Midlands,338,2011-08-01
-706,,South West,316,1990-04-01
+706,2024-06-19,South West,316,1990-04-01
+706,,South West,996,2024-06-20
 707,,North East,51,1982-04-01
 708,,,641,1975-08-01
 709,,West Midlands,867,2025-06-01
@@ -748,12 +789,13 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 747,,North East,942,1937-05-01
 748,,South West,32,2026-02-01
 749,,East Midlands,329,1934-07-01
-750,,South East,527,1912-05-01
+750,2026-01-30,South East,527,1912-05-01
 751,,London,981,1945-03-01
 752,,North East,576,1983-09-01
 753,,West Midlands,710,1940-04-01
-754,,West Midlands,494,1976-05-01
-755,,,465,2004-01-01
+754,2024-07-01,West Midlands,494,1976-05-01
+754,,West Midlands,812,2025-03-30
+755,2025-12-04,,465,2004-01-01
 756,,,244,1974-05-01
 757,,Yorkshire and The Humber,557,2004-09-01
 758,,,530,2003-11-01
@@ -763,7 +805,9 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 762,,,198,1969-03-01
 763,,South East,445,1909-08-01
 764,,,285,1926-12-01
-765,,South West,190,1910-09-01
+765,2024-10-29,South West,190,1910-09-01
+765,2025-04-29,South West,844,2024-10-30
+765,,South West,965,2025-04-30
 766,,East Midlands,670,1908-11-01
 767,,,253,2023-12-01
 768,,,989,2014-12-01
@@ -772,19 +816,22 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 771,,West Midlands,442,2004-04-01
 772,,,309,1951-11-01
 773,,East,212,2006-08-01
-774,,East Midlands,256,2025-01-01
+774,2025-12-28,East Midlands,256,2025-01-01
+774,,East Midlands,368,2025-12-28
 775,,London,347,1922-01-01
 776,,,598,1922-07-01
 777,,North East,273,1929-06-01
 778,,London,223,1905-11-01
 779,,East,841,1919-10-01
-780,,,322,1962-04-01
-781,,East Midlands,866,1912-03-01
+780,2025-01-20,,322,1962-04-01
+780,,,449,2025-01-21
+781,2024-06-10,East Midlands,866,1912-03-01
+781,,East Midlands,788,2024-06-10
 782,,East,8,1963-06-01
 783,,North West,856,1970-11-01
 784,,North East,6,1900-08-01
 785,,London,536,1920-04-01
-786,,East Midlands,605,1904-11-01
+786,2026-02-27,East Midlands,605,1904-11-01
 787,,South West,495,1959-11-01
 788,,Yorkshire and The Humber,65,1982-10-01
 789,,South West,317,1925-01-01
@@ -798,8 +845,10 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 797,,East,401,1978-04-01
 798,,,197,1914-10-01
 799,,,27,2022-04-01
-800,,London,718,2010-11-01
-801,,South East,255,1942-03-01
+800,2023-07-23,London,718,2010-11-01
+800,,London,578,2024-06-05
+801,2025-09-27,South East,255,1942-03-01
+801,,South East,957,2025-11-21
 802,,London,43,1945-10-01
 803,,Yorkshire and The Humber,739,1998-10-01
 804,,South West,365,1990-03-01
@@ -812,10 +861,12 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 811,,North East,24,1926-10-01
 812,,East Midlands,122,1922-10-01
 813,,Yorkshire and The Humber,253,1952-12-01
-814,,East Midlands,228,1969-08-01
+814,2025-06-27,East Midlands,228,1969-08-01
+814,,East Midlands,925,2025-06-27
 815,,East,972,1917-06-01
 816,,South East,860,1985-01-01
-817,,Yorkshire and The Humber,602,2013-10-01
+817,2023-11-18,Yorkshire and The Humber,602,2013-10-01
+817,,Yorkshire and The Humber,471,2023-11-18
 818,,East,159,1954-08-01
 819,,London,432,1948-12-01
 820,,Yorkshire and The Humber,5,1908-05-01
@@ -844,19 +895,22 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 843,,,302,1988-03-01
 844,,,956,1992-10-01
 845,,,418,1907-12-01
-846,,,728,2011-08-01
+846,2024-12-24,,728,2011-08-01
+846,,,737,2024-12-24
 847,,,5,1973-02-01
 848,,South West,588,1985-11-01
-849,,Yorkshire and The Humber,661,1992-06-01
+849,2024-02-03,Yorkshire and The Humber,661,1992-06-01
+849,,Yorkshire and The Humber,992,2024-09-26
 850,,North West,560,1984-02-01
 851,,South West,773,1995-07-01
-852,,East Midlands,519,1945-05-01
+852,2025-02-25,East Midlands,519,1945-05-01
 853,,,297,1942-11-01
 854,,Yorkshire and The Humber,566,1957-11-01
 855,,North East,638,1952-05-01
-856,,East Midlands,588,1995-08-01
+856,2025-09-10,East Midlands,588,1995-08-01
+856,,East Midlands,762,2025-11-07
 857,,London,81,1978-04-01
-858,,South East,308,2000-04-01
+858,2023-10-27,South East,308,2000-04-01
 859,,,138,1952-01-01
 860,,,722,1919-08-01
 861,,North West,486,2012-07-01
@@ -864,7 +918,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 863,,London,596,1997-09-01
 864,,East,204,1974-09-01
 865,,South West,597,2001-04-01
-866,,West Midlands,210,1973-01-01
+866,2024-11-25,West Midlands,210,1973-01-01
+866,,West Midlands,108,2024-11-25
 867,,,875,1910-07-01
 868,,,514,2012-05-01
 869,,London,68,1966-12-01
@@ -889,16 +944,17 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 888,,London,68,1953-03-01
 889,,Yorkshire and The Humber,2,1926-09-01
 890,,East Midlands,428,1978-01-01
-891,,West Midlands,172,1908-04-01
+891,2024-11-29,West Midlands,172,1908-04-01
+891,,West Midlands,806,2024-11-30
 892,,South East,222,1991-01-01
 893,,Yorkshire and The Humber,610,1954-07-01
 894,,South East,507,1943-10-01
-895,,East,855,2007-02-01
+895,2025-10-09,East,855,2007-02-01
 896,,,460,1977-11-01
 897,,East,615,1940-12-01
 898,,London,826,1947-07-01
 899,,West Midlands,947,1914-09-01
-900,,Yorkshire and The Humber,211,2010-04-01
+900,2025-11-03,Yorkshire and The Humber,211,2010-04-01
 901,,North East,132,1911-11-01
 902,,East Midlands,670,1928-11-01
 903,,North East,558,1901-10-01
@@ -920,7 +976,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 919,,Yorkshire and The Humber,494,1959-10-01
 920,,West Midlands,506,1970-06-01
 921,,,158,1971-08-01
-922,,,983,1921-09-01
+922,2025-09-18,,983,1921-09-01
+922,,,899,2025-09-18
 923,,West Midlands,495,2009-11-01
 924,,South East,998,1939-02-01
 925,,,952,1953-12-01
@@ -936,7 +993,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 935,,,877,1949-03-01
 936,,South West,959,1990-01-01
 937,,,134,1952-08-01
-938,,Yorkshire and The Humber,909,1905-12-01
+938,2025-12-15,Yorkshire and The Humber,909,1905-12-01
+938,,Yorkshire and The Humber,741,2025-12-15
 939,,South West,881,1953-09-01
 940,,,277,1955-10-01
 941,,North West,702,2006-05-01
@@ -944,8 +1002,9 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 943,,North West,499,1977-09-01
 944,,South West,151,1973-08-01
 945,,,197,1973-10-01
-946,,North East,867,1921-03-01
-947,,,612,2018-10-01
+946,2025-07-01,North East,867,1921-03-01
+947,2026-01-27,,612,2018-10-01
+947,,,587,2026-01-27
 948,,South West,31,2012-09-01
 949,,,376,2019-07-01
 950,,North East,180,1925-08-01
@@ -961,7 +1020,7 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 960,,North West,738,1993-11-01
 961,,North West,670,1902-12-01
 962,,,983,1926-01-01
-963,,,622,2010-04-01
+963,2025-04-05,,622,2010-04-01
 964,,East,995,1949-04-01
 965,,,543,1944-11-01
 966,,,522,1935-10-01
@@ -972,7 +1031,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 971,,North West,844,1949-02-01
 972,,,263,1915-09-01
 973,,South East,988,2026-04-01
-974,,North West,934,1967-09-01
+974,2023-01-03,North West,934,1967-09-01
+974,,North West,254,2023-01-04
 975,,Yorkshire and The Humber,118,1968-08-01
 976,,East,883,1948-10-01
 977,,,682,2002-10-01
@@ -986,7 +1046,8 @@ patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,start_date
 985,,Yorkshire and The Humber,598,1953-07-01
 986,,,608,1970-04-01
 987,,South East,352,1954-01-01
-988,,West Midlands,102,1957-10-01
+988,2025-08-19,West Midlands,102,1957-10-01
+988,,West Midlands,857,2025-08-19
 989,,,339,1966-11-01
 990,,South East,165,1977-02-01
 991,,,309,2024-07-01
