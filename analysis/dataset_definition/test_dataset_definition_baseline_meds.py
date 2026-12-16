@@ -1,387 +1,171 @@
 ###########################################################################
 # Test data for dataset_definition_baseline_meds.py
 #
-# This test checks the performance of add_prescription_columns(), which is
-# the main component of dataset_definition_baseline_meds.py 
+# This test checks the performance of add_distinct_dmd_columns(), which is
+# the main component of dataset_definition_baseline_meds.py
 #
 # Note: as dataset_definition_baseline_meds filters to patients in
-# dataset_inex_cleaned.arrow, patient IDs here must also appear in that
-# dataset - this test can only be performed locally, as will not know
-# patient IDs in real data.
+# dataset_inex_ckd_cohort_processed_g4.arrow, patient IDs here must also
+# appear in that dataset, and the index dates below are taken from it.
+# If the dummy cohort is regenerated, check these still match. This test
+# can only be performed locally, as will not know patient IDs/dates in real data.
 #
-# opensafely exec ehrql:v1 assure analysis/dataset_definition/test_dataset_definition_baseline_meds.py
+# n_slots is set to 3 so that truncation can be tested with only 4 codes.
+#
+# opensafely exec ehrql:v1 assure analysis/dataset_definition/test_dataset_definition_baseline_meds.py -- --ckd_stage g4 --bnf_chapter 2 --n_slots 3
 ###########################################################################
 
 from datetime import date
 from dataset_definition_baseline_meds import dataset
 
 test_data = {
-    
-    2: {    # simple case with only one medication data row 
-        "patients": { # one row per patient
-            "date_of_birth": date(1910, 1, 1), # always first day of month, never NULL
-            },
+
+    5: {    # index date 2024-03-22. One prescription either side of the 90 and 180 day window edges
 
         "medications": [ # many rows per patient
-            { 
-                "date": date(2022, 3, 1), # index date should be included
-                "dmd_code": "34953211000001105", # Rosuvastatin 10mg tablets (Aristo Pharma Ltd)
+            {
+                "date": date(2024, 3, 23), # day after index date - should not be counted
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2)
+            },
+            {
+                "date": date(2023, 12, 24), # 89 days before index - last day of 90 day window, gets a slot
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2)
+            },
+            {
+                "date": date(2023, 12, 23), # 90 days before index - outside 90, so no slot
+                "dmd_code": "42208411000001100", # Digitoxin 100microgram tablets (chapter 2)
+            },
+            {
+                "date": date(2023, 9, 25), # 179 days before index - last day of 180 day window, counted in dates
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2)
+            },
+            {
+                "date": date(2023, 9, 24), # 180 days before index - should not be counted
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2)
             },
         ],
 
         "expected_in_population": True,
         "expected_columns": {
-            "med_dmd_code_1": "34953211000001105",
-            "med_date_1": date(2022, 3, 1),
-            "med_dmd_code_2": None,
-            "med_date_2": None,
-            "med_dmd_code_3": None,
-            "med_date_3": None,
-            "med_dmd_code_4": None,
-            "med_date_4": None,
-            "med_dmd_code_5": None,
-            "med_date_5": None
+            "med2_num_distdmd_90": 1,
+            "med2_dmd_code_1": "42208711000001106",
+            "med2_num_distdates_1": 2,
+            "med2_date_first_1": date(2023, 9, 25),
+            "med2_date_last_1": date(2023, 12, 24),
+            "med2_dmd_code_2": None,
+            "med2_num_distdates_2": 0,
+            "med2_date_first_2": None,
+            "med2_date_last_2": None,
         },
     },
 
 
-    5: {  
-        
-        "patients": { # one row per patient
-            "date_of_birth": date(1910, 1, 1), # always first day of month, never NULL
+    6: {    # index date 2022-05-04. Duplicated date and code, plus a different code on the same date
+
+        "medications": [ # many rows per patient
+            {
+                "date": date(2022, 4, 24),
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2)
             },
+            {
+                "date": date(2022, 4, 24), # same date and code - counted once in dates
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2)
+            },
+            {
+                "date": date(2022, 4, 24), # same date, different code - lower dmd code so goes in slot 2
+                "dmd_code": "42208411000001100", # Digitoxin 100microgram tablets (chapter 2)
+            },
+        ],
+
+        "expected_in_population": True,
+        "expected_columns": {
+            "med2_num_distdmd_90": 2,
+            "med2_dmd_code_1": "42208711000001106",
+            "med2_num_distdates_1": 1,
+            "med2_date_first_1": date(2022, 4, 24),
+            "med2_date_last_1": date(2022, 4, 24),
+            "med2_dmd_code_2": "42208411000001100",
+            "med2_num_distdates_2": 1,
+            "med2_date_first_2": date(2022, 4, 24),
+            "med2_date_last_2": date(2022, 4, 24),
+            "med2_dmd_code_3": None,
+        },
+    },
+
+
+    15: {   # index date 2023-09-06. Four chapter 2 codes in 90 days - only the 3 most recent get slots
+
+        "medications": [ # many rows per patient
+            {
+                "date": date(2023, 9, 1), # most recent - slot 1
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2)
+            },
+            {
+                "date": date(2023, 8, 1), # slot 2
+                "dmd_code": "42208411000001100", # Digitoxin 100microgram tablets (chapter 2)
+            },
+            {
+                "date": date(2023, 7, 1), # slot 3
+                "dmd_code": "42208511000001101", # Digoxin 125microgram tablets (chapter 2)
+            },
+            {
+                "date": date(2023, 4, 1), # 158 days before index - same code as slot 3, counted in its dates
+                "dmd_code": "42208511000001101", # Digoxin 125microgram tablets (chapter 2)
+            },
+            {
+                "date": date(2023, 6, 15), # least recent code in 90 days - dropped as over n_slots
+                "dmd_code": "23985011000001108", # Perindopril erbumine 4mg / Amlodipine 5mg tablets (chapter 2)
+            },
+            {
+                "date": date(2023, 9, 5), # not chapter 2 - should be ignored
+                "dmd_code": "8025411000001104", # Melatonin 2mg modified-release tablets (chapter 4)
+            },
+        ],
+
+        "expected_in_population": True,
+        "expected_columns": {
+            "med2_num_distdmd_90": 4,
+            "med2_dmd_code_1": "42208711000001106",
+            "med2_num_distdates_1": 1,
+            "med2_date_first_1": date(2023, 9, 1),
+            "med2_date_last_1": date(2023, 9, 1),
+            "med2_dmd_code_2": "42208411000001100",
+            "med2_num_distdates_2": 1,
+            "med2_date_first_2": date(2023, 8, 1),
+            "med2_date_last_2": date(2023, 8, 1),
+            "med2_dmd_code_3": "42208511000001101",
+            "med2_num_distdates_3": 2,
+            "med2_date_first_3": date(2023, 4, 1),
+            "med2_date_last_3": date(2023, 7, 1),
+        },
+    },
+
+
+    25: {   # index date 2022-05-16. No prescriptions - counts 0 and slots empty
+
+        "medications": [],
+
+        "expected_in_population": True,
+        "expected_columns": {
+            "med2_num_distdmd_90": 0,
+            "med2_dmd_code_1": None,
+            "med2_num_distdates_1": 0,
+            "med2_date_first_1": None,
+            "med2_date_last_1": None,
+        },
+    },
+
+
+    999: {  # not in dataset_inex_ckd_cohort_processed_g4.arrow - not in population
 
         "medications": [
             {
-                "date": date(2022, 3, 2), # day after index date - should not be captured
-                "dmd_code": "360711000001100" # Lisinopril 20mg tablets (Zentiva)
+                "date": date(2022, 3, 1),
+                "dmd_code": "42208711000001106", # Digoxin 62.5microgram tablets (chapter 2)
             },
-            {
-                "date": date(2022, 3, 1), # index date - last day of window 0
-                "dmd_code": "34953211000001105", # Rosuvastatin 10mg tablets (Aristo Pharma Ltd)
-            },
-            {
-                "date": date(2022, 2, 23), # first day of window 0
-                "dmd_code": "34953211000001105", # Rosuvastatin 10mg tablets (Aristo Pharma Ltd)
-            },
-            {
-                "date": date(2022, 2, 22), # last day of window 1
-                "dmd_code": "34953211000001105", # Rosuvastatin 10mg tablets (Aristo Pharma Ltd)
-            },
-            {
-                "date": date(2022, 2, 2), # first day of window 3
-                "dmd_code": "34953211000001105", # Rosuvastatin 10mg tablets (Aristo Pharma Ltd)
-            }
         ],
 
-        "expected_in_population": True,
-        "expected_columns": {
-            "med_dmd_code_1": "34953211000001105",
-            "med_date_1": date(2022, 3, 1),
-            "med_dmd_code_2": "34953211000001105",
-            "med_date_2": date(2022, 2, 23),
-            "med_dmd_code_3": None,
-            "med_date_3": None,
-            # ...
-            "med_dmd_code_20": "34953211000001105",
-            "med_date_20": date(2022, 2, 22),
-            "med_dmd_code_21": None,
-            "med_date_21": None,
-            "med_dmd_code_22": None,
-            "med_date_22": None,
-            # ...
-            "med_dmd_code_39": None,
-            "med_date_39": None,
-            # ...
-            "med_dmd_code_58": "34953211000001105",
-            "med_date_58": date(2022, 2, 2),
-            "med_dmd_code_59": None,
-            "med_date_59": None,
-
-        },
-    },
-
-    8: {    # multiple different prescriptions on the same day 
-        
-        "patients": { # one row per patient
-            "date_of_birth": date(1910, 1, 1), # always first day of month, never NULL
-            },
-
-        "medications": [ # many rows per patient
-            { 
-                "date": date(2022, 2, 20),
-                "dmd_code": "34953211000001105", # Rosuvastatin 10mg tablets (Aristo Pharma Ltd)
-            },
-            {
-                "date": date(2022, 2, 20), # same date 
-                "dmd_code": "360711000001100" # Lisinopril 20mg tablets (Zentiva)
-            }
-        ],
-
-        "expected_in_population": True,
-        "expected_columns": {
-            "med_dmd_code_20": "360711000001100",
-            "med_date_20": date(2022, 2, 20),
-            "med_dmd_code_21": "34953211000001105",
-            "med_date_21": date(2022, 2, 20),
-            "med_dmd_code_3": None,
-            "med_date_3": None,
-            "med_dmd_code_4": None,
-            "med_date_4": None,
-            "med_dmd_code_5": None,
-            "med_date_5": None
-        },
-    },
-
-
-
-    10: {    # duplicated date and code
-        
-        "patients": { # one row per patient
-            "date_of_birth": date(1910, 1, 1), # always first day of month, never NULL
-            },
-
-        "medications": [ # many rows per patient
-            {
-                "date": date(2022, 2, 12),
-                "dmd_code": "34953211000001105", # Rosuvastatin 10mg tablets (Aristo Pharma Ltd)
-            },
-            {
-                "date": date(2022, 2, 12), # same date
-                "dmd_code": "34953211000001105" # Rosuvastatin 10mg tablets (Aristo Pharma Ltd)
-            }
-        ],
-
-        "expected_in_population": True,
-        "expected_columns": {
-            "med_dmd_code_39": "34953211000001105",
-            "med_date_39": date(2022, 2, 12),
-            "med_dmd_code_40": None,
-            "med_date_40": None,
-            "med_dmd_code_3": None,
-            "med_date_3": None,
-            "med_dmd_code_4": None,
-            "med_date_4": None,
-            "med_dmd_code_5": None,
-            "med_date_5": None
-        },
-    },
-
-
-
-    12: {   # more realistic patient, shows that function is ordering dm+d codes lexicographically rather than numerically. 
-            # ordering doesn't really matter as long as consistent
-        
-        "patients": { # one row per patient
-            "date_of_birth": date(1910, 1, 1), # always first day of month, never NULL
-            },
-
-        "medications": [ # many rows per patient
-            {
-                "date": date(2022, 3, 1),
-                "dmd_code": "34953211000001105", # Rosuvastatin 10mg tablets (Aristo Pharma Ltd)
-            },
-            {
-                "date": date(2022, 3, 1), # same date
-                "dmd_code": "360711000001100" # Lisinopril 20mg tablets (Zentiva)
-            },
-            {
-                "date": date(2022, 3, 1), # same date
-                "dmd_code": "21801411000001101" # Bisoprolol 5mg tablets (Waymade Healthcare Plc)
-            },
-            {
-                "date": date(2022, 3, 1), # same date
-                "dmd_code": "9557111000001102" # Amlodipine 5mg tablets (Zentiva)
-            },
-
-            # same medicines again but a week earlier (window 1)
-
-            {
-                "date": date(2022, 2, 22),
-                "dmd_code": "34953211000001105" # Rosuvastatin 10mg tablets (Aristo Pharma Ltd)
-            },
-            {
-                "date": date(2022, 2, 22),
-                "dmd_code": "360711000001100" # Lisinopril 20mg tablets (Zentiva)
-            },
-            {
-                "date": date(2022, 2, 22),
-                "dmd_code": "21801411000001101" # Bisoprolol 5mg tablets (Waymade Healthcare Plc)
-            },
-            {
-                "date": date(2022, 2, 22),
-                "dmd_code": "9557111000001102" # Amlodipine 5mg tablets (Zentiva)
-            }
-        ],
-
-        "expected_in_population": True,
-        "expected_columns": {
-            # window 0
-            "med_dmd_code_1": "9557111000001102",
-            "med_date_1": date(2022, 3, 1),
-            "med_dmd_code_2": "360711000001100",
-            "med_date_2": date(2022, 3, 1),
-            "med_dmd_code_3": "34953211000001105",
-            "med_date_3": date(2022, 3, 1),
-            "med_dmd_code_4": "21801411000001101",
-            "med_date_4": date(2022, 3, 1),
-            "med_dmd_code_5": None,
-            "med_date_5": None,
-            # window 1
-            "med_dmd_code_20": "9557111000001102",
-            "med_date_20": date(2022, 2, 22),
-            "med_dmd_code_21": "360711000001100",
-            "med_date_21": date(2022, 2, 22),
-            "med_dmd_code_22": "34953211000001105",
-            "med_date_22": date(2022, 2, 22),
-            "med_dmd_code_23": "21801411000001101",
-            "med_date_23": date(2022, 2, 22),
-            "med_dmd_code_24": None,
-            "med_date_24": None
-        },
-    },
-
-
-    16: {   # tests max_med logic.
-
-        "patients": { # one row per patient
-            "date_of_birth": date(1910, 1, 1), # always first day of month, never NULL
-            },
-
-        "medications": [ # many rows per patient
-            {
-                "date": date(2022, 3, 1),
-                "dmd_code": "10000000000000002"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000005"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000006"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000007"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000003"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000008"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000009"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000010"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000004"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000011"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000012"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000013"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000014"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000015"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000016"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000017"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000018"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000019"
-            },
-            {
-                "date": date(2022, 3, 1),
-                 "dmd_code": "10000000000000020"
-            },
-            {
-                "date": date(2022, 2, 23), #20 = oldest in window 0 — should be dropped
-                "dmd_code": "10000000000000021"
-            },
-            {
-                "date": date(2022, 2, 22), # window 1 — should be in slot 20
-                "dmd_code": "10000000000000022"
-            }
-        ],
-
-        "expected_in_population": True,
-        "expected_columns": {
-            # window 0 - full
-            "med_dmd_code_1": "10000000000000020",
-            "med_date_1": date(2022, 3, 1),
-            "med_dmd_code_2": "10000000000000019",
-            "med_date_2": date(2022, 3, 1),
-            "med_dmd_code_3": "10000000000000018",
-            "med_date_3": date(2022, 3, 1),
-            "med_dmd_code_4": "10000000000000017",
-            "med_date_4": date(2022, 3, 1),
-            "med_dmd_code_5": "10000000000000016",
-            "med_date_5": date(2022, 3, 1),
-            "med_dmd_code_6": "10000000000000015",
-            "med_date_6": date(2022, 3, 1),
-            "med_dmd_code_7": "10000000000000014",
-            "med_date_7": date(2022, 3, 1),
-            "med_dmd_code_8": "10000000000000013",
-            "med_date_8": date(2022, 3, 1),
-            "med_dmd_code_9": "10000000000000012",
-            "med_date_9": date(2022, 3, 1),
-            "med_dmd_code_10": "10000000000000011",
-            "med_date_10": date(2022, 3, 1),
-            "med_dmd_code_11": "10000000000000010",
-            "med_date_11": date(2022, 3, 1),
-            "med_dmd_code_12": "10000000000000009",
-            "med_date_12": date(2022, 3, 1),
-            "med_dmd_code_13": "10000000000000008",
-            "med_date_13": date(2022, 3, 1),
-            "med_dmd_code_14": "10000000000000007",
-            "med_date_14": date(2022, 3, 1),
-            "med_dmd_code_15": "10000000000000006",
-            "med_date_15": date(2022, 3, 1),
-            "med_dmd_code_16": "10000000000000005",
-            "med_date_16": date(2022, 3, 1),
-            "med_dmd_code_17": "10000000000000004",
-            "med_date_17": date(2022, 3, 1),
-            "med_dmd_code_18": "10000000000000003",
-            "med_date_18": date(2022, 3, 1),
-            "med_dmd_code_19": "10000000000000002",
-            "med_date_19": date(2022, 3, 1),
-            # window 1
-            "med_dmd_code_20": "10000000000000022",
-            "med_date_20": date(2022, 2, 22),
-            "med_dmd_code_21": None,
-            "med_date_21": None
-        },
+        "expected_in_population": False,
     },
 
 }
