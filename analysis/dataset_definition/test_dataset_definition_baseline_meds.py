@@ -5,18 +5,17 @@
 # the main component of dataset_definition_baseline_meds.py
 #
 # Note: as dataset_definition_baseline_meds filters to patients in
-# dataset_inex_ckd_cohort_processed_g4.arrow, patient IDs here must also
+# dataset_inex_ckd_cohort_processed_{chapter}.arrow, patient IDs here must also
 # appear in that dataset, and the index dates below are taken from it.
 # If the dummy cohort is regenerated, check these still match. This test
 # can only be performed locally, as will not know patient IDs/dates in real data.
-#
-# n_slots is set to 3 so that truncation can be tested with only 4 codes.
+# 
+# parameters set: ckd_stage g4, bnf_chapter 2, n_slots 3
 #
 # opensafely exec ehrql:v1 assure analysis/dataset_definition/test_dataset_definition_baseline_meds.py -- --ckd_stage g4 --bnf_chapter 2 --n_slots 3
 ###########################################################################
 
 from datetime import date
-from dataset_definition_baseline_meds import dataset
 
 test_data = {
 

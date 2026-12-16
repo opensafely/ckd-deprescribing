@@ -148,6 +148,21 @@ actions:
         dataset_baseline_meds_bnf2_g4_slots20: output/dataset_baseline_meds_bnf2_g4_slots20.arrow
 
 
+  generate_dataset_baseline_meds_bnf2_g4_slots15:
+    run: >
+      ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_meds.py
+      --dummy-tables dummy_tables/
+      --output output/dataset_baseline_meds_bnf2_g4_slots15.arrow
+      --
+      --ckd_stage g4
+      --bnf_chapter 2
+      --n_slots 15
+    needs: [dataset_process_inex_ckd_cohort]
+    outputs:
+      highly_sensitive:
+        dataset_baseline_meds_bnf2_g4_slots15: output/dataset_baseline_meds_bnf2_g4_slots15.arrow
+
+
   generate_dataset_baseline_meds_bnf2_g4_slots10:
     run: >
       ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_meds.py
