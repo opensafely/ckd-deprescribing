@@ -4,9 +4,9 @@
 
 from ehrql import days
 from ehrql.tables.tpp import medications
-from codelists import bnf_chapter_dmd_codes
 from variable_helper_functions import matching_med_dmd_between
 
+from codelists import bnf_chapter_dmd_codes
 
 ####################################################################################
 # add_recent_prescriptions
@@ -115,3 +115,36 @@ def add_med_count_columns(dataset, index_date):
 
     for name, expr in columns.items():
         dataset.add_column(name, expr)
+
+
+#############################################################################
+# add_distinct_dmd_columns
+#############################################################################
+# Per BNF chapter, this finds each distinct dmd code prescribed in the 90
+# days prior to the index date up to n_slots. For each it also gives the 
+# number of distinct dates and the first and last dates in the 180 days up 
+# to the index date - this is to allow chronic definitions to be applied.
+#
+# med_num_distdmd_90 is added so truncation (> n_slots) can be checked in R.
+#############################################################################
+
+def add_distinct_dmd_columns(dataset, index_date, chapter, n_slots):
+
+    codelist = bnf_chapter_dmd_codes[chapter]
+    meds_90 = matching_med_dmd_between(codelist, index_date - days(89), index_date)
+    meds_180 = matching_med_dmd_between(codelist, index_date - days(179), index_date)
+
+    dataset.add_column(f"med{chapter}_num_distdmd_90", meds_90.dmd_code.count_distinct_for_patient())
+
+    remaining = meds_90.sort_by(meds_90.date, meds_90.dmd_code)
+
+    for k in range(1, n_slots + 1):
+        code = remaining.last_for_patient().dmd_code
+        code_180 = meds_180.where(meds_180.dmd_code == code)
+
+        dataset.add_column(f"med{chapter}_dmd_code_{k}", code)
+        dataset.add_column(f"med{chapter}_num_distdates_{k}", code_180.date.count_distinct_for_patient())
+        dataset.add_column(f"med{chapter}_date_first_{k}", code_180.date.minimum_for_patient())
+        dataset.add_column(f"med{chapter}_date_last_{k}", code_180.date.maximum_for_patient())
+        
+        remaining = remaining.where(remaining.dmd_code != code)
