@@ -234,3 +234,38 @@ write_csv(
 #     "counts_p99_distbnf_90.csv"
 #   )
 # )
+
+# B.4
+# p100 of distinct dmd code (distdmd) counts over 90 days, rounded up to the
+# nearest 5, for each bnf chapter.
+counts_p100_distdmd_90 <- data_counts_long |>
+  filter(
+    measure == "distdmd",
+    lookback == 90,
+    !bnf_chapter %in% c("any", "other"),
+    n_meds > 0
+  ) |>
+  group_by(ckd_stage, bnf_chapter) |>
+  summarise(
+    n_users = n(),
+    p100_round5 = ceiling(max(n_meds) / 5) * 5,
+    .groups = "drop"
+  ) |>
+  mutate(
+    bnf_chapter = as.integer(bnf_chapter),
+    n_users = fn_apply_sdc(n_users),
+    p100_round5 = replace(p100_round5, is.na(n_users), NA)
+  ) |>
+  arrange(ckd_stage, bnf_chapter)
+
+# Save release table ------------------------------------------------------
+message("Save counts_p100_distdmd_90.csv (for release)")
+write_csv(
+  counts_p100_distdmd_90,
+  here::here(
+    "output",
+    "data_descriptions",
+    "process_baseline_meds_counts",
+    "counts_p100_distdmd_90.csv"
+  )
+)
