@@ -2,7 +2,7 @@
 # This script does the following:
 # 1. Reads in the parameters from the .yaml
 # 2. Defines the population as those present after ckd_cohort processing
-# 3. Calls add_distinct_dmd_columns() to pull prescriptions for each bnfchapter.
+# 3. Calls add_distinct_dmd_columns() to pull prescriptions
 #
 # Output: dataset_baseline_meds_bnf{chapter}_{ckd_stage}.arrow
 # Test: test_dataset_definition_baseline_meds.py
