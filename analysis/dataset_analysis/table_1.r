@@ -262,7 +262,7 @@ characteristic_labels <- c(
   "basecov_num_cms" = "Cambridge Multimorbidity Score",
   "basecov_bin_cms_ckd_only" = "No CMS conditions other than CKD",
   "basecov_bin_cms_dementia" = "History of dementia",
-  "basecov_bin_cms_cancer" = "History of cancer with last 5 years"
+  "basecov_bin_cms_cancer" = "History of cancer within last 5 years"
 )
 
 table_1 <- bind_rows(categorical_vars_wide, continuous_vars_wide) |>

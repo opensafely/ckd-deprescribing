@@ -179,6 +179,7 @@ actions:
       moderately_sensitive:
         table_1: output/tables/table_1.csv
         table_cms_components: output/tables/table_cms_components.csv
+        table_egfr_histogram: output/tables/egfr_index_histogram.csv
 
 
   # generate_dataset_baseline_covariates_med_specific_ppis:
