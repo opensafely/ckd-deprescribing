@@ -7,40 +7,32 @@
 # See protocols/protocol.md for full list of included covariates
 ###############################################################################
 
-from ehrql import (
-    when,
-    case,
-    days,
-    minimum_of
-)
-
+from ehrql import case, days, minimum_of, when
 from ehrql.tables.tpp import (
-    clinical_events,
     addresses,
-    apcs,
-    medications,
-    practice_registrations,
+    clinical_events,
+    ons_deaths,
     patients,
-    ons_deaths
+    practice_registrations,
+)
+from fn_cambridgemultimorbidityscore import get_cms_on_date
+from variable_helper_functions import (
+    creatinine_events_before,
+    egfr_ckdepi2009,
+    ever_matching_event_apcs_icd10_before,
+    ever_matching_event_clinical_ctv3_before,
+    ever_matching_event_clinical_snomed_before,
+    ever_matching_procedure_apcs_opcs4_before,
+    filter_codes_by_category,
+    get_imd,
+    get_latest_ethnicity,
+    last_matching_event_clinical_ctv3_before,
+    last_matching_event_clinical_snomed_before,
+    matching_med_dmd_between,
 )
 
 from codelists import *
-from fn_cambridgemultimorbidityscore import get_cms_on_date
 
-from variable_helper_functions import (
-    get_latest_ethnicity,
-    get_imd,
-    ever_matching_event_clinical_snomed_before,
-    last_matching_event_clinical_snomed_before,
-    ever_matching_event_apcs_icd10_before,
-    ever_matching_procedure_apcs_opcs4_before,
-    matching_med_dmd_between,
-    last_matching_event_clinical_ctv3_before,
-    ever_matching_event_clinical_ctv3_before,
-    filter_codes_by_category,
-    creatinine_events_before,
-    egfr_ckdepi2009
-)
 
 def add_basecov_columns(dataset, index_date, age, sex):
         
@@ -412,6 +404,12 @@ def add_basecov_columns(dataset, index_date, age, sex):
         "basecov_bin_cvd_history": cvd_history,
         "basecov_num_cms": cms_score,
     }
+
+    # add tje CMS components to the columns dict
+    columns.update({
+        f"basecov_bin_cms_{name}": value
+        for name, value in cms_parts.items()
+    })
 
     for name, expr in columns.items():
         dataset.add_column(name, expr)
