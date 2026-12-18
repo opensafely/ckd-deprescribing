@@ -70,7 +70,6 @@ strata_var <- "ckd_stage"
 
 continuous_vars <- c(
   "basecov_num_age",
-  "basecov_num_egfr_index",
   "basecov_num_cms"
   # "med_count"
 )
@@ -184,7 +183,6 @@ continuous_vars_long <- tibble()
 # decide number of decimal places to round to for every continuous variable
 round_value_lookup <- c(
   basecov_num_age = 0,
-  basecov_num_egfr_index = 1,
   basecov_num_cms = 2
   # add more as becomes necessary - every continuous var needs to be here
 )
@@ -254,7 +252,6 @@ characteristic_labels <- c(
   "Total" = "Total",
   "basecov_num_age" = "Age, years",
   "basecov_cat_sex" = "Sex",
-  "basecov_num_egfr_index" = "eGFR at index, mL/min/1.73m\u00b2",
   "basecov_cat_ethnicity" = "Ethnicity",
   "basecov_cat_imd" = "Index of Multiple Deprivation",
   "basecov_cat_region" = "Region",
@@ -288,6 +285,23 @@ write_csv(
   na = "" # so that blank values in the continuous rows come out blank
 )
 
+############################################################################
+# Supplementary table - binned counts for histogram of eGFRs at index date -
+############################################################################
+message("eGFR at index histogram counts")
+
+egfr_index_histogram <- dataset |>
+  mutate(egfr_bin = floor(basecov_num_egfr_index)) |> # round down to nearest integer
+  count(across(all_of(strata_var)), egfr_bin, name = "N") |>
+  mutate(N_sdc_applied = as.integer(fn_apply_sdc(N))) |>
+  select(-N) |>
+  arrange(across(all_of(strata_var)), desc(egfr_bin)) # top to bottom
+
+write_csv(
+  egfr_index_histogram,
+  here::here("output", "tables", "egfr_index_histogram.csv"),
+  na = "[REDACTED]"
+)
 
 ############################################################################
 # Supplementary table - all CMS components ---------------------------------
