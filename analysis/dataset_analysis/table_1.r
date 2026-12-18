@@ -80,9 +80,11 @@ categorical_vars <- c(
   "basecov_cat_ethnicity",
   "basecov_cat_imd",
   "basecov_cat_region",
+  "basecov_bin_care_home",
   "basecov_cat_uacr_category",
   "basecov_bin_dm",
   "basecov_bin_cvd_history",
+  "basecov_cat_smoker_status",
   "basecov_bin_cms_ckd_only",
   "basecov_bin_cms_dementia",
   "basecov_bin_cms_cancer"
@@ -262,7 +264,9 @@ characteristic_labels <- c(
   "basecov_num_cms" = "Cambridge Multimorbidity Score",
   "basecov_bin_cms_ckd_only" = "No CMS conditions other than CKD",
   "basecov_bin_cms_dementia" = "History of dementia",
-  "basecov_bin_cms_cancer" = "History of cancer within last 5 years"
+  "basecov_bin_cms_cancer" = "History of cancer within last 5 years",
+  "basecov_bin_care_home" = "Care home resident",
+  "basecov_cat_smoker_status" = "Smoking status"
 )
 
 table_1 <- bind_rows(categorical_vars_wide, continuous_vars_wide) |>

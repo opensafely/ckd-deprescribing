@@ -391,6 +391,8 @@ def add_basecov_columns(dataset, index_date, age, sex):
         "basecov_cat_ethnicity": get_latest_ethnicity(index_date, ethnicity_codes, grouping=6),
         "basecov_cat_imd": get_imd(index_date, groups=5, max_imd=32844),
         "basecov_cat_region": region,
+        "basecov_cat_smoker_status": smoking_status,
+        "basecov_bin_care_home": care_home,
 
         # clinical values
         "basecov_num_uacr": uacr_value,
@@ -402,7 +404,7 @@ def add_basecov_columns(dataset, index_date, age, sex):
         # comorbidities
         "basecov_bin_dm": diabetes,
         "basecov_bin_cvd_history": cvd_history,
-        "basecov_num_cms": cms_score,
+        "basecov_num_cms": cms_score
     }
 
     # add tje CMS components to the columns dict
