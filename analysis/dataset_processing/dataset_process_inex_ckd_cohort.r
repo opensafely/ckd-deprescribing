@@ -87,6 +87,7 @@ egfr_gap_summary <- data.frame()
 index_year_summary <- data.frame()
 loop_restart_summary <- data.frame()
 secondary_krt_summary <- data.frame()
+cohort_ids <- data.frame()
 
 
 # Big loop through each included CKD stage -----------------------------------
@@ -254,6 +255,12 @@ for (stage_name in config$ckd_stages_included) {
     stage_secondary_krt_summary
   )
 
+  # Collect patient ids for the cohort overlap table
+  cohort_ids <- bind_rows(
+    cohort_ids,
+    cohort_data |> mutate(stage = stage_name) |> select(patient_id, stage)
+  )
+
   # Save dataset - only columns that are needed
   message(sprintf("Save %s cohort to output/data/", stage_name))
   cohort_data |>
@@ -263,7 +270,9 @@ for (stage_name in config$ckd_stages_included) {
       inex_ckd_date_egfr0,
       inex_ckd_date_egfr1,
       inex_ckd_bin_same_registration,
-      inex_krt_bin_secondary_care_only
+      inex_krt_bin_secondary_care_only,
+      inex_dem_num_age,
+      inex_dem_cat_sex
     ) |>
     arrow::write_feather(
       here::here(
@@ -365,5 +374,25 @@ write_csv(
     "data_descriptions",
     "process_inex_ckd_cohort",
     "secondary_krt_summary.csv"
+  )
+)
+
+# Overlap of patients between CKD stage cohorts
+cohort_overlap <- cohort_ids |>
+  group_by(patient_id) |>
+  summarise(combination = paste(stage, collapse = " + ")) |>
+  count(combination, name = "n_patients") |>
+  mutate(n_patients = fn_apply_sdc(n_patients))
+
+message(
+  "Save cohort overlap to output/data_descriptions/process_inex_ckd_cohort/"
+)
+write_csv(
+  cohort_overlap,
+  here::here(
+    "output",
+    "data_descriptions",
+    "process_inex_ckd_cohort",
+    "cohort_overlap.csv"
   )
 )

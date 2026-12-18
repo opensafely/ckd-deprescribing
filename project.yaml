@@ -95,6 +95,7 @@ actions:
         process_inex_ckd_cohort_index_year_summary: output/data_descriptions/process_inex_ckd_cohort/index_year_summary.csv
         process_inex_ckd_cohort_loop_restart_summary: output/data_descriptions/process_inex_ckd_cohort/loop_restart_summary.csv
         process_inex_ckd_cohort_secondary_krt_summary: output/data_descriptions/process_inex_ckd_cohort/secondary_krt_summary.csv
+        process_inex_ckd_cohort_cohort_overlap: output/data_descriptions/process_inex_ckd_cohort/cohort_overlap.csv
 
 
   # add similar generate_dataset_baseline_meds_counts_{ckd_stage} actions for CKD 3a and 3b
@@ -133,16 +134,52 @@ actions:
         baseline_meds_counts: output/data_descriptions/process_baseline_meds_counts/counts_*.csv
 
   
-  # generate_dataset_baseline_covariates_general:
-  #   run: >
-  #     ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_baseline_covariates_general.py
-  #     --dummy-tables dummy_tables/
-  #     --output output/dataset_baseline_covariates_general.arrow
-  #   #  --test-data-file analysis/dataset_definition/test_dataset_definition_baseline_covariates_general.py
-  #   needs: [study_config, dataset_cleaning_inex]
-  #   outputs:
-  #     highly_sensitive:
-  #       dataset_baseline_covariates_general: output/dataset_baseline_covariates_general.arrow
+  generate_dataset_basecov_g4:
+    run: >
+      ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_basecov.py
+      --dummy-tables dummy_tables/
+      --output output/dataset_basecov_g4.arrow
+      --
+      --ckd_stage g4
+    #  --test-data-file analysis/dataset_definition/test_dataset_definition_basecov.py
+    needs: [study_config, dataset_process_inex_ckd_cohort]
+    outputs:
+      highly_sensitive:
+        dataset_basecov_g4: output/dataset_basecov_g4.arrow
+
+
+  generate_dataset_basecov_g5:
+    run: >
+      ehrql:v1 generate-dataset analysis/dataset_definition/dataset_definition_basecov.py
+      --dummy-tables dummy_tables/
+      --output output/dataset_basecov_g5.arrow
+      --
+      --ckd_stage g5
+    #  --test-data-file analysis/dataset_definition/test_dataset_definition_basecov.py
+    needs: [study_config, dataset_process_inex_ckd_cohort]
+    outputs:
+      highly_sensitive:
+        dataset_basecov_g5: output/dataset_basecov_g5.arrow
+
+
+  dataset_process_basecov:
+    run: r:v3 analysis/dataset_processing/dataset_process_basecov.r
+    needs: [study_config, generate_dataset_basecov_g4, generate_dataset_basecov_g5]
+    outputs:
+      highly_sensitive:
+        dataset_basecov_processed: output/data/dataset_basecov_processed_*.arrow
+      moderately_sensitive:
+        process_basecov_data_descriptions: output/data_descriptions/process_basecov/*.txt
+
+
+  table_1:
+    run: r:v3 analysis/dataset_analysis/table_1.r
+    needs: [study_config, dataset_process_basecov]
+    outputs:
+      moderately_sensitive:
+        table_1: output/tables/table_1.csv
+        table_cms_components: output/tables/table_cms_components.csv
+        table_egfr_histogram: output/tables/egfr_index_histogram.csv
 
 
   # generate_dataset_baseline_covariates_med_specific_ppis:
@@ -169,15 +206,6 @@ actions:
   #       dataset_baseline_covariates_med_specific_statins: output/dataset_baseline_covariates_med_specific_statins.arrow
 
   
-  # # Process baseline covariates - pass med_specific_{medicine} arg to combine general covariates with that medicine_specific covariates
-  # dataset_process_baseline_covariates_general:
-  #   run: r:v3 analysis/dataset_processing/dataset_process_baseline_covariates.r
-  #   needs: [study_config, generate_dataset_baseline_covariates_general]
-  #   outputs: 
-  #     highly_sensitive:
-  #       dataset_baseline_covariates_general_processed: output/data/dataset_baseline_covariates_general_processed.arrow
-
-
   # dataset_process_baseline_covariates_med_specific_statins:
   #   run: r:v3 analysis/dataset_processing/dataset_process_baseline_covariates.r med_specific_statins
   #   needs: [study_config, generate_dataset_baseline_covariates_general, generate_dataset_baseline_covariates_med_specific_statins]
@@ -236,14 +264,6 @@ actions:
   #       meds_prevalence_subparagraph: output/data_descriptions/analyse_baseline_meds/meds_prevalence_subparagraph.csv
   #       meds_prevalence_paragraph: output/data_descriptions/analyse_baseline_meds/meds_prevalence_paragraph.csv
   #       bnf_chapters_frequency: output/data_descriptions/analyse_baseline_meds/bnf_chapters_frequency.csv
-
-
-  # table_1:
-  #   run: r:v3 analysis/dataset_analysis/table_1.r
-  #   needs: [dataset_process_baseline_covariates_general]
-  #   outputs:
-  #     moderately_sensitive:
-  #       table_1: output/tables/table_1.csv
 
 
   # generate_dataset_discont_meds_baseline_statins:
