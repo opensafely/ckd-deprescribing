@@ -170,7 +170,9 @@ for (stage_name in config$ckd_stages_included) {
     ) |>
     select(fu_date_index, fu_date_end, fu_cat_end_reason) |> # just needed columns
     # create a row for each 30-day follow-up period
-    cross_join(tibble(day = seq(0, config$followup_days, by = 30))) |>
+    cross_join(tibble(
+      day = c(seq(0, config$followup_days, by = 30), config$followup_days)
+    )) |>
     mutate(
       state = if_else(
         fu_date_end - fu_date_index <= day & fu_cat_end_reason != "2 years",
