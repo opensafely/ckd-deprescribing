@@ -287,3 +287,39 @@ write_csv(
   ),
   na = "" # so that blank values in the continuous rows come out blank
 )
+
+
+############################################################################
+# Supplementary table - all CMS components ---------------------------------
+############################################################################
+message("CMS components table")
+
+cms_components <- dataset |>
+  group_by(across(all_of(strata_var))) |>
+  summarise(
+    across(
+      starts_with("basecov_bin_cms_"),
+      ~ sum(as.logical(.x))
+    )
+  ) |>
+  pivot_longer(
+    -all_of(strata_var),
+    names_to = "characteristic",
+    values_to = "N"
+  ) |>
+  left_join(totals, by = strata_var) |> # basically same code as above
+  mutate(
+    N_sdc_applied = as.integer(fn_apply_sdc(N)),
+    percent_sdc_applied = round(100 * N_sdc_applied / stratum_N_sdc_applied, 1)
+  ) |>
+  select(-N, -stratum_N_sdc_applied) |> # remove none SDC columns
+  pivot_wider(
+    names_from = all_of(strata_var),
+    values_from = c(N_sdc_applied, percent_sdc_applied)
+  )
+
+write_csv(
+  cms_components,
+  here::here("output", "tables", "table_cms_components.csv"),
+  na = "[REDACTED]" # all categorical here so can have this in write_csv
+)
