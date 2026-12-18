@@ -81,6 +81,10 @@ categorical_vars <- c(
   "basecov_cat_imd",
   "basecov_cat_region",
   "basecov_bin_care_home",
+  "basecov_bin_migrant",
+  "basecov_bin_non_english",
+  "basecov_bin_homeless",
+  "basecov_bin_housebound",
   "basecov_cat_uacr_category",
   "basecov_bin_dm",
   "basecov_bin_cvd_history",
@@ -266,6 +270,10 @@ characteristic_labels <- c(
   "basecov_bin_cms_dementia" = "History of dementia",
   "basecov_bin_cms_cancer" = "History of cancer within last 5 years",
   "basecov_bin_care_home" = "Care home resident",
+  "basecov_bin_migrant" = "Previous code suggested migrant to England",
+  "basecov_bin_non_english" = "English not main language",
+  "basecov_bin_homeless" = "Code for homelessness within the last year",
+  "basecov_bin_housebound" = "Code implying housebound within the last year",
   "basecov_cat_smoker_status" = "Smoking status"
 )
 

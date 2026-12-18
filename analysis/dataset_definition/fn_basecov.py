@@ -96,7 +96,8 @@ def add_basecov_columns(dataset, index_date, age, sex):
     )
 
     ##############################################################################
-    # Care home residence - not currently in use
+    # Factors associated with underserved communities
+    # definitions follow opensafely/reduce-wp2 underserved.py
     ##############################################################################
     # Derived from the addresses table rather than a codelist. Uses TPP's 
     # potential care-home match flag at index_date.
@@ -107,6 +108,24 @@ def add_basecov_columns(dataset, index_date, age, sex):
             addresses.for_patient_on(index_date).care_home_does_not_require_nursing
         ).then(True),
         otherwise=False,
+    )
+
+    last_year = clinical_events.date.is_on_or_after(index_date - days(364))
+
+    # Homelessness within the last year
+    homeless = ever_matching_event_clinical_snomed_before(
+        homeless_codes_snomed, index_date, where=last_year
+    ).exists_for_patient()
+
+    # Housebound within the last year - without not housebound afterwards
+    housebound_date = last_matching_event_clinical_snomed_before(
+        housebound_codes_snomed, index_date, where=last_year
+    ).date
+    not_housebound_date = last_matching_event_clinical_snomed_before(
+        not_housebound_codes_snomed, index_date, where=last_year
+    ).date
+    housebound = housebound_date.is_not_null() & (
+        housebound_date.is_after(not_housebound_date) | not_housebound_date.is_null()
     )
 
     ##############################################################################
@@ -392,7 +411,13 @@ def add_basecov_columns(dataset, index_date, age, sex):
         "basecov_cat_imd": get_imd(index_date, groups=5, max_imd=32844),
         "basecov_cat_region": region,
         "basecov_cat_smoker_status": smoking_status,
+
+        # Underserved communities
         "basecov_bin_care_home": care_home,
+        "basecov_bin_migrant": ever_matching_event_clinical_snomed_before(migrant_codes_snomed, index_date).exists_for_patient(),
+        "basecov_bin_non_english": ever_matching_event_clinical_snomed_before(non_english_codes_snomed, index_date).exists_for_patient(),
+        "basecov_bin_homeless": homeless,
+        "basecov_bin_housebound": housebound,
 
         # clinical values
         "basecov_num_uacr": uacr_value,
