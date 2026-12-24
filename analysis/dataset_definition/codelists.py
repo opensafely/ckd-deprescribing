@@ -4,8 +4,9 @@
 # 2. Stores them as variables for use in dataset definitions
 ##########################################################################
 
-from ehrql import codelist_from_csv
 import csv
+
+from ehrql import codelist_from_csv
 
 ##########################################################################
 # KIDNEY FUNCTION CODELISTS
@@ -227,6 +228,28 @@ smoking_clear = codelist_from_csv(
     column="CTV3Code",
     category_column="Category"
 )
+
+# Underserved community codelists - from Reduce HF ------------------------
+migrant_codes_snomed = codelist_from_csv(
+    "codelists/opensafely-migration-status.csv", 
+    column="code"
+    )
+non_english_codes_snomed = codelist_from_csv(
+    "codelists/reducehf-non-english-speaking.csv",
+    column="code"
+    )
+homeless_codes_snomed = codelist_from_csv(
+    "codelists/nhsd-primary-care-domain-refsets-homeless_cod.csv", 
+    column="code"
+    )
+housebound_codes_snomed = codelist_from_csv(
+    "codelists/opensafely-house-bound.csv", 
+    column="code"
+    )
+not_housebound_codes_snomed = codelist_from_csv(
+    "codelists/opensafely-not-house-bound.csv",
+    column="code"
+    )
 
 # # Comorbidities ---------------------------------------------------------
 # liver_disease_codes_snomed = codelist_from_csv(
