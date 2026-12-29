@@ -251,17 +251,19 @@ counts_p100_distdmd_90 <- data_counts_long |>
     p100_round5 = ceiling(max(n_meds) / 5) * 5,
     .groups = "drop"
   ) |>
+  mutate(bnf_chapter = as.integer(bnf_chapter)) |>
+  arrange(ckd_stage, bnf_chapter)
+
+counts_p100_distdmd_90_sdc <- counts_p100_distdmd_90 |>
   mutate(
-    bnf_chapter = as.integer(bnf_chapter),
     n_users = fn_apply_sdc(n_users),
     p100_round5 = replace(p100_round5, is.na(n_users), NA)
-  ) |>
-  arrange(ckd_stage, bnf_chapter)
+  )
 
 # Save release table ------------------------------------------------------
 message("Save counts_p100_distdmd_90.csv (for release)")
 write_csv(
-  counts_p100_distdmd_90,
+  counts_p100_distdmd_90_sdc,
   here::here(
     "output",
     "data_descriptions",
@@ -269,3 +271,24 @@ write_csv(
     "counts_p100_distdmd_90.csv"
   )
 )
+
+# Save slot caps json ------------------------------------------------------
+message("Save slot_caps.json")
+counts_p100_distdmd_90 |>
+  select(-n_users) |>
+  complete(
+    # make sure that the .json has all the bnf/ckd stage combos
+    ckd_stage = config$ckd_stages_included,
+    bnf_chapter = c(1:4, 6:10),
+    fill = list(p100_round5 = 5) # and fill in the p100_round5 with 5 for anything added
+  ) |>
+  write_json(
+    here::here(
+      "output",
+      "data_descriptions",
+      "process_baseline_meds_counts",
+      "slot_caps.json"
+    ),
+    auto_unbox = TRUE,
+    pretty = TRUE
+  )
