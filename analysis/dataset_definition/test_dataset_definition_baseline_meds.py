@@ -17,6 +17,8 @@
 
 from datetime import date
 
+from dataset_definition_baseline_meds import dataset  # noqa: F401
+
 test_data = {
 
     5: {    # index date 2024-03-22. One prescription either side of the 90 and 180 day window edges
